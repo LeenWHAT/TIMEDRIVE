@@ -156,6 +156,9 @@ async function renderCalendario() {
     } else {
         renderResumenDia(grupos);
     }
+
+    // Si se está viendo el mapa (pestaña "Mapa"), también se actualiza
+    if (vistaRegistro === 'mapa') renderMapa();
 }
 
 // ---------- Con obra: tarjetas de Alertas y Evidencias ----------
@@ -523,4 +526,5 @@ document.addEventListener('capturas-cambiaron', () => {
     if (pantallaActual === 'calendario') renderCalendario();
     if (pantallaActual === 'dia') renderDia();
     if (pantallaActual === 'evidencias') renderEvidencias();
+    if (pantallaActual === 'lugar') renderLugar();
 });

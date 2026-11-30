@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0e0f11">
     <title>TIMEDRIVE</title>
+    <!-- Leaflet: librería gratuita para mapas interactivos (mover, acercar, pines) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -74,7 +77,7 @@
             <div class="desplazable">
                 <header class="cabecera cabecera-calendario">
                     <div>
-                        <h1>Calendario</h1>
+                        <h1>Registro</h1>
                         <!-- Obra que se está viendo: "Sin obra" o logo + nombre. Al tocarla se cambia. -->
                         <button class="pastilla-obra" id="pastilla-obra">
                             <span class="pastilla-logo" id="pastilla-logo" hidden></span>
@@ -88,6 +91,33 @@
                     </div>
                 </header>
 
+                <!-- Pestañas: Calendario / Mapa -->
+                <div class="pestanas" role="tablist">
+                    <button class="pestana activa" data-vista="calendario" role="tab">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3.5" y="5" width="17" height="15" rx="2"></rect>
+                            <path d="M3.5 10h17M8 3v4M16 3v4"></path>
+                        </svg>
+                        <span>Calendario</span>
+                    </button>
+                    <button class="pestana" data-vista="mapa" role="tab">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path>
+                            <circle cx="12" cy="9.5" r="2.5"></circle>
+                        </svg>
+                        <span>Mapa</span>
+                    </button>
+                </div>
+
+                <!-- ===== Vista: MAPA de dónde se tomaron las fotos ===== -->
+                <div id="vista-mapa" hidden>
+                    <p class="mapa-resumen" id="mapa-resumen"></p>
+                    <div class="mapa-registro" id="mapa-registro"></div>
+                    <p class="ayuda" id="mapa-ayuda">Toca un pin para ver las fotos de ese lugar.</p>
+                </div>
+
+                <!-- ===== Vista: CALENDARIO ===== -->
+                <div id="vista-calendario">
                 <div class="tarjeta-mes">
                     <div class="mes-cabecera">
                         <div>
@@ -117,6 +147,24 @@
                     <button class="tarjeta-chica tarjeta-alertas" id="tarjeta-alertas"></button>
                     <button class="tarjeta-chica tarjeta-evidencias" id="tarjeta-evidencias"></button>
                 </div>
+                </div><!-- fin vista-calendario -->
+            </div>
+        </section>
+
+        <!-- =============== PANTALLA: FOTOS DE UN LUGAR (desde el mapa) =============== -->
+        <section class="pantalla clara" id="pantalla-lugar" hidden>
+            <div class="desplazable">
+                <button class="volver" id="volver-mapa">
+                    <span class="volver-flecha">‹</span> Mapa
+                </button>
+                <div class="lugar-cabecera">
+                    <span class="lugar-pin" aria-hidden="true"></span>
+                    <div>
+                        <h1 class="dia-titulo" id="lugar-titulo"></h1>
+                        <p class="subtitulo" id="lugar-subtitulo"></p>
+                    </div>
+                </div>
+                <div id="lugar-meses"></div>
             </div>
         </section>
 
@@ -220,12 +268,6 @@
                             <option value="Otro">Otro</option>
                         </select>
                     </label>
-                    <label class="campo">CIP
-                        <input type="text" id="perfil-cip" placeholder="Número de colegiatura" inputmode="numeric">
-                    </label>
-                    <label class="campo">Empresa
-                        <input type="text" id="perfil-empresa" placeholder="Ej.: Constructora XYZ">
-                    </label>
 
                     <!-- Logo propio: funciona sin obra y sin iniciar sesión -->
                     <div class="campo">Logo de mi empresa
@@ -267,12 +309,6 @@
                         <span>Subir solo con WiFi</span>
                         <input type="checkbox" id="ajuste-wifi">
                     </label>
-                    <label class="campo">Calidad de foto
-                        <select id="ajuste-calidad">
-                            <option value="alta">Alta</option>
-                            <option value="normal">Normal (ocupa menos)</option>
-                        </select>
-                    </label>
                     <button class="boton" id="boton-subir-pendientes">Subir pendientes</button>
                 </div>
 
@@ -308,7 +344,7 @@
                     <rect x="3.5" y="5" width="17" height="15" rx="2"></rect>
                     <path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"></path>
                 </svg>
-                <span>Calendario</span>
+                <span>Registro</span>
             </button>
             <button class="barra-boton" data-pantalla="perfil">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -523,6 +559,8 @@
     </main>
 
     <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="estado.js"></script>
     <script src="idiomas.js"></script>
     <script src="app.js"></script>
@@ -532,6 +570,7 @@
     <script src="calendario.js"></script>
     <script src="revision.js"></script>
     <script src="evidencias.js"></script>
+    <script src="mapa.js"></script>
     <script src="main.js"></script>
 </body>
 </html>

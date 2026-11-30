@@ -39,8 +39,6 @@ botonSesion.addEventListener('click', () => {
 
 const campoNombre = document.getElementById('perfil-nombre');
 const campoCargo = document.getElementById('perfil-cargo');
-const campoCip = document.getElementById('perfil-cip');
-const campoEmpresa = document.getElementById('perfil-empresa');
 const fotoPerfil = document.getElementById('perfil-foto');
 const fotoInicial = document.getElementById('perfil-foto-inicial');
 const fotoArchivo = document.getElementById('perfil-foto-archivo');
@@ -48,8 +46,6 @@ const fotoArchivo = document.getElementById('perfil-foto-archivo');
 function renderDatos() {
     campoNombre.value = perfil.nombre;
     campoCargo.value = perfil.cargo;
-    campoCip.value = perfil.cip;
-    campoEmpresa.value = perfil.empresa;
     if (perfil.foto) {
         fotoPerfil.src = perfil.foto;
         fotoPerfil.hidden = false;
@@ -63,9 +59,7 @@ function renderDatos() {
 // Se guarda solo mientras se escribe
 [
     [campoNombre, 'nombre'],
-    [campoCargo, 'cargo'],
-    [campoCip, 'cip'],
-    [campoEmpresa, 'empresa']
+    [campoCargo, 'cargo']
 ].forEach(([campo, clave]) => {
     const evento = campo.tagName === 'SELECT' ? 'change' : 'input';
     campo.addEventListener(evento, () => {
@@ -410,14 +404,12 @@ async function completarUnion() {
 const radiosGuardado = document.querySelectorAll('input[name="guardado"]');
 const ajusteCopia = document.getElementById('ajuste-copia');
 const ajusteWifi = document.getElementById('ajuste-wifi');
-const ajusteCalidad = document.getElementById('ajuste-calidad');
 const botonSubirPendientes = document.getElementById('boton-subir-pendientes');
 
 async function renderGuardado() {
     radiosGuardado.forEach((radio) => { radio.checked = radio.value === ajustes.guardado; });
     ajusteCopia.checked = ajustes.copiaLocal;
     ajusteWifi.checked = ajustes.soloWifi;
-    ajusteCalidad.value = ajustes.calidad;
 
     const pendientes = await contarPendientes();
     botonSubirPendientes.textContent = pendientes
@@ -440,11 +432,6 @@ ajusteCopia.addEventListener('change', () => {
 
 ajusteWifi.addEventListener('change', () => {
     ajustes.soloWifi = ajusteWifi.checked;
-    guardarAjustes();
-});
-
-ajusteCalidad.addEventListener('change', () => {
-    ajustes.calidad = ajusteCalidad.value;
     guardarAjustes();
 });
 

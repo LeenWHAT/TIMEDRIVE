@@ -92,6 +92,18 @@ const TRADUCCIONES = {
     'Todavía no tienes fotos. Toma la primera desde la Cámara.': ["You don't have any photos yet. Take the first one from the Camera.", 'Você ainda não tem fotos. Tire a primeira pela Câmera.'],
     'No hay fotos en este mes.': ['There are no photos this month.', 'Não há fotos neste mês.'],
 
+    // Registro y mapa
+    'Registro': ['Log', 'Registro'],
+    'Mapa': ['Map', 'Mapa'],
+    'Toca un pin para ver las fotos de ese lugar.': ['Tap a pin to see the photos from that place.', 'Toque em um pin para ver as fotos desse lugar.'],
+    'No se pudo cargar el mapa. Revisa tu conexión a internet.': ["Couldn't load the map. Check your internet connection.", 'Não foi possível carregar o mapa. Verifique sua conexão com a internet.'],
+    '1 lugar': ['1 place', '1 lugar'],
+    '{n} lugares': ['{n} places', '{n} lugares'],
+    'Aún no hay fotos con GPS.': ['No photos with GPS yet.', 'Ainda não há fotos com GPS.'],
+    '1 sin GPS (no sale en el mapa)': ['1 without GPS (not on the map)', '1 sem GPS (não aparece no mapa)'],
+    '{n} sin GPS (no salen en el mapa)': ['{n} without GPS (not on the map)', '{n} sem GPS (não aparecem no mapa)'],
+    'Sin fotos': ['No photos', 'Sem fotos'],
+
     // Fotos del día
     'Hora de captura': ['Capture time', 'Hora da captura'],
     'De primera a última': ['First to last', 'Da primeira à última'],
@@ -433,6 +445,7 @@ function cambiarIdioma(nuevo) {
     if (pantallaActual === 'calendario') renderCalendario();
     if (pantallaActual === 'dia') renderDia();
     if (pantallaActual === 'evidencias') renderEvidencias();
+    if (pantallaActual === 'lugar') renderLugar();
 
     // La dirección del sello se vuelve a pedir en el nuevo idioma
     if (latitud !== null) {

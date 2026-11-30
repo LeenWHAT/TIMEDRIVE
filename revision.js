@@ -155,8 +155,9 @@ document.getElementById('revision-obra').addEventListener('click', () => {
     revisionLista.hidden = false;
 });
 
+// Calidad fija y alta: la nitidez real la pone la cámara de cada celular
 function calidadFoto() {
-    return ajustes.calidad === 'normal' ? 0.8 : 0.92;
+    return 0.92;
 }
 
 // ---------- Alerta ----------

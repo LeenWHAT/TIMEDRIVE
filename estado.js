@@ -26,7 +26,6 @@ const AJUSTES_INICIALES = {
     guardado: 'drive',     // 'drive' o 'local'
     copiaLocal: true,      // dejar una copia en el celular después de subir
     soloWifi: false,       // subir solo con WiFi
-    calidad: 'alta',       // 'alta' o 'normal'
     selloMapa: true,
     selloCalle: true,
     selloCoordenadas: true
@@ -48,12 +47,12 @@ function guardarPerfil() {
     escribirJSON('timedrive-perfil', perfil);
 }
 
-// Texto del autor para el sello: "Ing. Ana Pérez · Especialista SSOMA · CIP 123456"
+// Texto del autor: "Ing. Ana Pérez · Especialista SSOMA"
+// (La empresa sale de la obra a la que se une el especialista)
 function textoAutor() {
     if (!perfil.nombre) return '';
     const partes = [perfil.nombre];
     if (perfil.cargo) partes.push(perfil.cargo);
-    if (perfil.cip) partes.push('CIP ' + perfil.cip);
     return partes.join(' · ');
 }
 

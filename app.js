@@ -69,6 +69,7 @@ const pantallas = {
     calendario: document.getElementById('pantalla-calendario'),
     dia: document.getElementById('pantalla-dia'),
     evidencias: document.getElementById('pantalla-evidencias'),
+    lugar: document.getElementById('pantalla-lugar'),
     perfil: document.getElementById('pantalla-perfil')
 };
 const barra = document.getElementById('barra');
@@ -84,8 +85,8 @@ function mostrarPantalla(nombre) {
         elemento.hidden = clave !== nombre;
     });
 
-    // "Fotos del día" y "Evidencias" son parte de la sección Calendario
-    const seccion = nombre === 'dia' || nombre === 'evidencias' ? 'calendario' : nombre;
+    // "Fotos del día", "Evidencias" y "Fotos de un lugar" son parte de la sección Registro
+    const seccion = ['dia', 'evidencias', 'lugar'].includes(nombre) ? 'calendario' : nombre;
     barra.querySelectorAll('.barra-boton').forEach((boton) => {
         boton.classList.toggle('activo', boton.dataset.pantalla === seccion);
     });
