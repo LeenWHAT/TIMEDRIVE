@@ -5,6 +5,7 @@
 
 async function iniciarApp() {
     cargarLogoObra();          // logo de la obra activa en el sello
+    actualizarOrientacion();   // ¿el celular ya está horizontal?
     actualizarCuentaUI();
 
     // Miniatura de la última captura en el botón "Galería"

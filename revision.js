@@ -73,6 +73,9 @@ function abrirRevision(captura) {
     } else {
         revisionTitulo.textContent = 'Revisa tu foto';
         revisionLienzo.hidden = false;
+        // La foto puede ser vertical u horizontal
+        revisionLienzo.width = captura.cruda.width;
+        revisionLienzo.height = captura.cruda.height;
     }
 
     renderObraElegida();

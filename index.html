@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <main class="app" id="app">
+    <main class="app camara-activa" id="app">
 
         <!-- =============== PANTALLA: CÁMARA =============== -->
         <section class="pantalla pantalla-camara" id="pantalla-camara">
@@ -28,6 +28,12 @@
                 <div class="modos">
                     <button class="modo activo" data-modo="foto">FOTO</button>
                     <button class="modo" data-modo="video">VIDEO</button>
+                    <button class="ajustes-mini" id="abrir-ajustes" aria-label="Ajustes de la cámara">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path>
+                        </svg>
+                    </button>
                 </div>
 
                 <div class="fila">
@@ -47,14 +53,17 @@
                         <span class="etiqueta" id="etiqueta-disparo">Tomar foto</span>
                     </div>
 
-                    <button class="lateral" id="abrir-ajustes" aria-label="Ajustes de la cámara">
+                    <!-- Cambiar entre la cámara trasera y la delantera -->
+                    <button class="lateral" id="girar-camara" aria-label="Cambiar de cámara">
                         <span class="icono-redondo">
                             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="12" cy="12" r="3"></circle>
-                                <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path>
+                                <path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"></path>
+                                <path d="M4 3v5h5"></path>
+                                <path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"></path>
+                                <path d="M20 21v-5h-5"></path>
                             </svg>
                         </span>
-                        <span class="lateral-texto">Ajustes</span>
+                        <span class="lateral-texto">Girar</span>
                     </button>
                 </div>
             </div>

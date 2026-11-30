@@ -1648,7 +1648,6 @@ button {
     width: auto;
     max-width: 100%;
     max-height: 46vh;
-    aspect-ratio: 3 / 4;
     border-radius: 12px;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
     background: #000;
@@ -1853,6 +1852,148 @@ button {
 
 @keyframes girar {
     to { transform: rotate(360deg); }
+}
+
+/* =====================================================
+   AJUSTES (engranaje junto a FOTO / VIDEO)
+   ===================================================== */
+
+.modos {
+    position: relative;
+}
+
+.ajustes-mini {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    padding: 6px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--suave);
+}
+
+/* Celular de costado con la rotación bloqueada: el visor se gira */
+.visor {
+    overflow: hidden;
+}
+
+#vista.girada {
+    position: absolute;
+    object-fit: fill;
+}
+
+/* =====================================================
+   PANTALLA HORIZONTAL (celular girado con rotación automática)
+   Visor a la izquierda y controles en una columna a la derecha
+   ===================================================== */
+
+@media (orientation: landscape) and (max-height: 600px) {
+    .app {
+        max-width: none;
+    }
+
+    .app.camara-activa .barra {
+        display: none;
+    }
+
+    .pantalla-camara {
+        flex-direction: row;
+    }
+
+    .visor {
+        flex: 0 1 auto;
+        width: auto;
+        height: 100%;
+        max-width: calc(100% - 150px);
+        max-height: none;
+        aspect-ratio: 4 / 3;
+    }
+
+    .controles {
+        flex: 1;
+        padding: 8px;
+    }
+
+    .modos {
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .ajustes-mini {
+        position: static;
+        transform: none;
+    }
+
+    .fila {
+        grid-template-columns: 1fr;
+        row-gap: 12px;
+        justify-items: center;
+    }
+
+    /* De arriba hacia abajo: girar cámara, disparador, galería */
+    #girar-camara { order: 1; }
+    .centro { order: 2; }
+    #galeria { order: 3; }
+
+    /* Más compacto: la pantalla horizontal tiene poca altura */
+    .controles {
+        justify-content: space-evenly;
+    }
+
+    .modos {
+        flex-direction: row;
+        gap: 14px;
+        margin-bottom: 4px;
+    }
+
+    .fila {
+        row-gap: 8px;
+    }
+
+    .lateral-texto,
+    .etiqueta {
+        display: none;
+    }
+
+    .obturador {
+        width: 62px;
+        height: 62px;
+    }
+
+    .obturador-centro {
+        width: 48px;
+        height: 48px;
+    }
+
+    .miniatura-caja {
+        width: 44px;
+        height: 44px;
+    }
+
+    .icono-redondo {
+        width: 40px;
+        height: 40px;
+    }
+
+    .aviso {
+        bottom: 16px;
+        right: 166px;
+    }
+
+    .revision-panel {
+        max-width: 640px;
+        margin: 0 auto;
+    }
+
+    .revision-medio canvas,
+    .revision-medio video {
+        max-height: 55vh;
+    }
 }
 
 /* El video de la cámara no se muestra directamente: se dibuja en el visor */
