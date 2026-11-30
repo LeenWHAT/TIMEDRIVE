@@ -347,14 +347,22 @@ function crearTarjetaFoto(c) {
         comentario.hidden = false;
     }
 
+    const datosTarjeta = tarjeta.querySelector('.tarjeta-foto-datos');
+    const estadoBase = tarjeta.querySelector('.estado');
     if (c.alerta) {
         const alerta = document.createElement('span');
         alerta.className = 'estado alerta';
         alerta.textContent = '⚠ Alerta';
-        tarjeta.querySelector('.tarjeta-foto-datos').insertBefore(alerta, tarjeta.querySelector('.estado'));
+        datosTarjeta.insertBefore(alerta, estadoBase);
+    }
+    if (c.plantel) {
+        const plantel = document.createElement('span');
+        plantel.className = 'estado plantel';
+        plantel.textContent = '⛑ Plantel';
+        datosTarjeta.insertBefore(plantel, estadoBase);
     }
 
-    const estado = tarjeta.querySelector('.estado:not(.alerta)');
+    const estado = estadoBase;
     if (c.estado === 'subido') {
         estado.textContent = '✓ En Drive';
         estado.classList.add('subido');
@@ -421,29 +429,27 @@ async function abrirDetalle(id) {
     }
     detalleMedio.appendChild(medio);
 
-    const fecha = new Date(c.fecha);
-    const lineas = [
-        fecha.getDate() + ' de ' + MESES_LARGOS[fecha.getMonth()] + ' ' + fecha.getFullYear() +
-        ' · ' + horaMinutos(fecha),
-        [c.calle, c.lugar].filter(Boolean).join(' · '),
-        c.lat !== null && c.lat !== undefined ? formatoCoordenadas(c.lat, c.lon) : 'Sin ubicación',
-        c.alerta ? '⚠ ALERTA' : '',
-        c.comentario ? '💬 ' + c.comentario : '',
-        c.obraNombre ? 'Obra: ' + c.obraNombre : '',
-        c.autor ? 'Tomada por: ' + c.autor : '',
-        c.estado === 'subido' ? '✓ Guardada en Google Drive' + (c.archivo ? '' : ' (no hay copia en el celular)')
-            : c.estado === 'pendiente' ? '☁ Pendiente de subir a Drive' + (c.error ? ' — último error: ' + c.error : '')
-                : 'Solo en este celular'
-    ].filter(Boolean);
-
+    // Solo el comentario y dónde quedó guardada: el resto ya está en el sello de la foto
     detalleInfo.innerHTML = '';
-    const nombre = document.createElement('strong');
-    nombre.textContent = c.nombre;
-    detalleInfo.appendChild(nombre);
-    lineas.forEach((linea) => {
-        detalleInfo.appendChild(document.createElement('br'));
-        detalleInfo.append(linea);
-    });
+    const etiquetas = [];
+    if (c.alerta) etiquetas.push('⚠ Alerta');
+    if (c.plantel) etiquetas.push('⛑ Plantel técnico');
+    if (etiquetas.length) {
+        const fila = document.createElement('p');
+        fila.className = 'detalle-etiquetas';
+        fila.textContent = etiquetas.join('  ·  ');
+        detalleInfo.appendChild(fila);
+    }
+    if (c.comentario) {
+        const comentario = document.createElement('p');
+        comentario.className = 'detalle-comentario';
+        comentario.textContent = '💬 ' + c.comentario;
+        detalleInfo.appendChild(comentario);
+    }
+    const guardado = document.createElement('p');
+    guardado.className = 'detalle-guardado';
+    guardado.textContent = textoDondeSeGuardo(c);
+    detalleInfo.appendChild(guardado);
 
     detalleDescargar.hidden = !c.archivo;
     detalleDrive.hidden = !c.driveLink;
@@ -451,6 +457,51 @@ async function abrirDetalle(id) {
 
     detalle.hidden = false;
 }
+
+// "✓ En Google Drive › Obra X › fotos del plantel técnico"
+function textoDondeSeGuardo(c) {
+    const ruta = [c.obraNombre ? 'TIMEDRIVE · ' + c.obraNombre : CARPETA_DRIVE];
+    if (c.plantel) ruta.push(CARPETA_PLANTEL);
+    if (c.estado === 'subido') {
+        return '✓ En Google Drive › ' + ruta.join(' › ') + (c.archivo ? '' : ' (sin copia en el celular)');
+    }
+    if (c.estado === 'pendiente') {
+        return (sesionActiva() ? '☁ Subiendo a Google Drive › ' : '📱 En el celular · se subirá a Drive › ') + ruta.join(' › ');
+    }
+    return '📱 Guardada solo en este celular';
+}
+
+// Eliminar: se borra del celular y, si ya estaba en Drive, va a la papelera de Drive
+// (desde la papelera de Drive se puede recuperar durante 30 días)
+document.getElementById('detalle-eliminar').addEventListener('click', async () => {
+    const c = capturaDetalle;
+    if (!c) return;
+    if (subiendoIds.has(c.id)) {
+        mostrarAviso('Espera a que termine de subirse para eliminarla.');
+        return;
+    }
+
+    const tipo = c.tipo === 'video' ? 'este video' : 'esta foto';
+    let mensaje = '¿Eliminar ' + tipo + '?\n\nSe borrará de la app';
+    if (c.driveId && sesionActiva()) mensaje += ' y se enviará a la papelera de Google Drive (se puede recuperar desde ahí durante 30 días).';
+    else if (c.driveId) mensaje += '. La copia en Google Drive no se tocará porque no hay sesión iniciada.';
+    else mensaje += '. No se puede deshacer.';
+    if (!confirm(mensaje)) return;
+
+    if (c.driveId && sesionActiva()) {
+        try {
+            await enviarAPapeleraDrive(c.driveId);
+        } catch (error) {
+            if (!confirm('No se pudo enviar a la papelera de Drive (' + error.message + ').\n¿Eliminarla solo de la app?')) return;
+        }
+    }
+
+    await eliminarCaptura(c.id);
+    cerrarDetalle();
+    await refrescarUltimaMiniatura();
+    avisarCambioCapturas();
+    mostrarAviso('Eliminada.');
+});
 
 function cerrarDetalle() {
     detalle.hidden = true;

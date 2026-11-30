@@ -232,6 +232,33 @@ async function subidaSimple(archivo, metadatos) {
     );
 }
 
+// Envía un archivo a la papelera de Drive (se puede recuperar desde ahí)
+async function enviarAPapeleraDrive(idArchivo) {
+    return pedirAGoogle('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(idArchivo) + '?fields=id', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trashed: true })
+    });
+}
+
+// Subcarpeta dentro de otra (por ejemplo, "fotos del plantel técnico" dentro de la obra).
+// Se busca una vez y se recuerda su ID.
+const CARPETA_PLANTEL = 'fotos del plantel técnico';
+const subcarpetas = {};
+
+async function obtenerSubcarpeta(idPadre, nombre) {
+    const clave = idPadre + '/' + nombre;
+    if (subcarpetas[clave]) return subcarpetas[clave];
+
+    const consulta = "'" + idPadre + "' in parents and name = '" + nombre + "'" +
+        " and mimeType = 'application/vnd.google-apps.folder' and trashed = false";
+    const busqueda = await pedirAGoogle(
+        'https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent(consulta) + '&fields=files(id)'
+    );
+    subcarpetas[clave] = busqueda.files.length ? busqueda.files[0].id : await crearCarpeta(nombre, idPadre);
+    return subcarpetas[clave];
+}
+
 // Agrega un comentario al archivo en Drive (se ve en el panel de comentarios de Drive)
 async function comentarEnDrive(idArchivo, texto) {
     return pedirAGoogle(

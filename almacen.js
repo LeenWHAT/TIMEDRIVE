@@ -57,6 +57,23 @@ function leerCaptura(id) {
     return operacionBD('readonly', (tienda) => tienda.get(id));
 }
 
+function eliminarCaptura(id) {
+    return operacionBD('readwrite', (tienda) => tienda.delete(id));
+}
+
+// Vuelve a poner en "Galería" la miniatura de la última captura (o nada)
+async function refrescarUltimaMiniatura() {
+    const todas = await leerTodasLasCapturas();
+    const ultima = todas[todas.length - 1];
+    if (ultima) {
+        mostrarUltimaMiniatura(ultima.miniatura);
+    } else {
+        miniatura.hidden = true;
+        miniatura.removeAttribute('src');
+    }
+    pintarIconoEstado(ultima);
+}
+
 async function leerTodasLasCapturas() {
     const todas = await operacionBD('readonly', (tienda) => tienda.getAll());
     return (todas || []).sort((a, b) => a.fecha - b.fecha);
@@ -111,6 +128,7 @@ function propiedadesDrive(c) {
         tdAutor: corto(c.autorNombre),
         tdCargo: corto(c.autorCargo),
         tdAlerta: c.alerta ? '1' : '0',
+        tdPlantel: c.plantel ? '1' : '0',
         tdFecha: String(c.fecha)
     };
     if (c.lat !== null && c.lat !== undefined) {
@@ -154,7 +172,11 @@ async function procesarCola(manual = false) {
             subiendoIds.add(captura.id);
             avisarCambioCapturas();
             try {
-                const carpeta = captura.obraId || await obtenerCarpeta();
+                const carpetaBase = captura.obraId || await obtenerCarpeta();
+                // Las fotos del plantel técnico van a su propia subcarpeta (para el panel fotográfico)
+                const carpeta = captura.plantel
+                    ? await obtenerSubcarpeta(carpetaBase, CARPETA_PLANTEL)
+                    : carpetaBase;
                 const descripcion = (captura.alerta ? '⚠ ALERTA. ' : '') + (captura.comentario || '');
                 const resultado = await subirArchivoADrive(
                     captura.archivo, captura.nombre, captura.mime, carpeta,

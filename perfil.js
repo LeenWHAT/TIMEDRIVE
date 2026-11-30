@@ -87,6 +87,48 @@ fotoArchivo.addEventListener('change', async () => {
     fotoArchivo.value = '';
 });
 
+// ---------- Logo de mi empresa ----------
+// Se guarda en el celular. Se usa cuando no hay obra o la obra no tiene logo.
+
+const logoEmpresaPrevia = document.getElementById('logo-empresa-previa');
+const logoEmpresaArchivo = document.getElementById('logo-empresa-archivo');
+const logoEmpresaQuitar = document.getElementById('logo-empresa-quitar');
+
+function renderLogoEmpresa() {
+    logoEmpresaPrevia.innerHTML = '';
+    if (perfil.logoEmpresa) {
+        const img = document.createElement('img');
+        img.src = perfil.logoEmpresa;
+        img.alt = 'Logo de mi empresa';
+        logoEmpresaPrevia.appendChild(img);
+    } else {
+        logoEmpresaPrevia.textContent = 'Sin logo';
+    }
+    logoEmpresaQuitar.hidden = !perfil.logoEmpresa;
+}
+
+logoEmpresaArchivo.addEventListener('change', async () => {
+    const archivo = logoEmpresaArchivo.files[0];
+    if (!archivo) return;
+    try {
+        perfil.logoEmpresa = await redimensionarImagen(archivo, 256, 0.9);
+        guardarPerfil();
+        cargarLogoObra();      // el sello de la cámara lo usa de inmediato
+        renderLogoEmpresa();
+        mostrarAviso('✅ Logo guardado. Ya aparece en tu cámara.');
+    } catch (error) {
+        mostrarAviso('No se pudo leer esa imagen.');
+    }
+    logoEmpresaArchivo.value = '';
+});
+
+logoEmpresaQuitar.addEventListener('click', () => {
+    perfil.logoEmpresa = '';
+    guardarPerfil();
+    cargarLogoObra();
+    renderLogoEmpresa();
+});
+
 // ---------- Mis obras ----------
 
 const listaObras = document.getElementById('lista-obras');
@@ -417,6 +459,7 @@ document.addEventListener('capturas-cambiaron', () => {
 function renderPerfil() {
     actualizarCuentaUI();
     renderDatos();
+    renderLogoEmpresa();
     renderObras();
     renderGuardado();
 }

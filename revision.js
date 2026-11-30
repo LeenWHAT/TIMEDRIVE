@@ -26,20 +26,23 @@ let esAlerta = false;           // ¿el usuario marcó esta captura como alerta?
 let archivoRevision = null;     // la foto final ya convertida en archivo (para compartir rápido)
 let paraCompartir = null;       // lo que se compartirá desde la hoja "Alerta guardada"
 
-// Logos de las obras ya preparados como imagen (para no cargarlos cada vez)
+// Logos ya preparados como imagen (para no cargarlos cada vez).
+// Se guardan por su contenido, así un logo nuevo se carga de nuevo.
 const logosCargados = {};
 
+// Logo de la obra o, si no tiene, el logo de mi empresa (Perfil)
 function cargarLogo(obra) {
-    if (!obra || !obra.logo) return Promise.resolve(null);
-    if (!logosCargados[obra.id]) {
-        logosCargados[obra.id] = new Promise((resolve) => {
+    const fuente = logoParaObra(obra);
+    if (!fuente) return Promise.resolve(null);
+    if (!logosCargados[fuente]) {
+        logosCargados[fuente] = new Promise((resolve) => {
             const img = new Image();
             img.onload = () => resolve(img);
             img.onerror = () => resolve(null);
-            img.src = obra.logo;
+            img.src = fuente;
         });
     }
-    return logosCargados[obra.id];
+    return logosCargados[fuente];
 }
 
 function obraPorId(id) {
@@ -56,6 +59,7 @@ function abrirRevision(captura) {
     revisionListo.disabled = false;
     archivoRevision = captura.tipo === 'video' ? captura.archivo : null;
     marcarAlerta(false);
+    marcarPlantel(false);
 
     // Foto: se dibuja en el lienzo. Video: se reproduce en silencio y en bucle.
     revisionMedio.querySelectorAll('video').forEach((v) => v.remove());
@@ -97,9 +101,10 @@ async function renderObraElegida() {
 
     revisionObraNombre.textContent = obra ? obra.nombre : 'Sin obra · carpeta "' + CARPETA_DRIVE + '"';
     revisionObraLogo.innerHTML = '';
-    if (obra && obra.logo) {
+    const logo = logoParaObra(obra);
+    if (logo) {
         const img = document.createElement('img');
-        img.src = obra.logo;
+        img.src = logo;
         img.alt = '';
         revisionObraLogo.appendChild(img);
     } else {
@@ -160,11 +165,27 @@ function marcarAlerta(activa) {
     esAlerta = activa;
     botonAlerta.classList.toggle('activa', activa);
     botonAlerta.setAttribute('aria-pressed', String(activa));
-    botonAlerta.querySelector('span').textContent = activa ? 'Alerta marcada' : 'Marcar alerta';
     ayudaAlerta.hidden = !activa;
 }
 
 botonAlerta.addEventListener('click', () => marcarAlerta(!esAlerta));
+
+// ---------- Plantel técnico ----------
+// Fotos tomadas con los ingenieros presentes. Se separan para el panel fotográfico
+// (en Drive van a la subcarpeta "fotos del plantel técnico").
+
+const botonPlantel = document.getElementById('revision-plantel');
+const ayudaPlantel = document.getElementById('revision-ayuda-plantel');
+let esPlantel = false;
+
+function marcarPlantel(activo) {
+    esPlantel = activo;
+    botonPlantel.classList.toggle('activa', activo);
+    botonPlantel.setAttribute('aria-pressed', String(activo));
+    ayudaPlantel.hidden = !activo;
+}
+
+botonPlantel.addEventListener('click', () => marcarPlantel(!esPlantel));
 
 // ---------- Compartir (WhatsApp u otra app) ----------
 
@@ -239,7 +260,8 @@ revisionListo.addEventListener('click', () => {
         obraId: obra ? obra.id : null,
         obraNombre: obra ? obra.nombre : '',
         comentario: comentario,
-        alerta: alerta
+        alerta: alerta,
+        plantel: esPlantel
     });
     const texto = textoParaCompartir(captura.datos, comentario, alerta, obra ? obra.nombre : '');
 

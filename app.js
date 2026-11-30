@@ -431,53 +431,62 @@ function dibujarSello(ctx, sello) {
         ctx.stroke();
     }
 
-    // 5. Textos abajo a la izquierda (se dibujan de abajo hacia arriba)
-    const anchoMax = (mostrarMapa ? mx : W - m) - m * 2;
+    // 5. Textos abajo a la izquierda (se dibujan de abajo hacia arriba).
+    //    En horizontal y con logo, todo el bloque de texto va a la DERECHA del logo,
+    //    como una sola columna: hora, fecha, lugar, calle y coordenadas.
+    const conLogoAlLado = Boolean(logo && horizontal);
+    const logoLadoAncho = 210;
+    const logoLadoAlto = 170;
+    const x = conLogoAlLado ? m + logoLadoAncho + 40 : m;
+    const anchoMax = (mostrarMapa ? mx : W - m) - x - m;
+
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
     ctx.shadowBlur = 10;
 
-    let y = H - m - 4;
+    const yAbajo = H - m;
+    let y = yAbajo - 4;
 
     if (t.coordenadas) {
         ctx.font = '30px system-ui, sans-serif';
         ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-        ctx.fillText(t.coordenadas, m, y);
+        ctx.fillText(ajustarTexto(ctx, t.coordenadas, anchoMax), x, y);
         y -= 46;
     }
     if (t.calle) {
         ctx.font = '32px system-ui, sans-serif';
         ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-        ctx.fillText(ajustarTexto(ctx, t.calle, anchoMax), m, y);
+        ctx.fillText(ajustarTexto(ctx, t.calle, anchoMax), x, y);
         y -= 50;
     }
     ctx.font = '40px system-ui, sans-serif';
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(ajustarTexto(ctx, t.lugar, anchoMax), m, y);
+    ctx.fillText(ajustarTexto(ctx, t.lugar, anchoMax), x, y);
     y -= 70;
 
-    // En horizontal, el logo va a la izquierda de la hora y la fecha
-    let xHora = m;
-    if (logo && horizontal) {
-        ctx.shadowBlur = 0;
-        ctx.shadowColor = 'transparent';
-        dibujarLogo(ctx, logo, m, y + 8 - logoAlto * 1.35, logoAncho * 1.1, logoAlto * 1.35);
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
-        ctx.shadowBlur = 10;
-        xHora = m + logoAncho * 1.1 + 28;
-    }
-
     ctx.font = 'bold 44px system-ui, sans-serif';
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(t.fecha, xHora, y);
+    ctx.fillText(t.fecha, x, y);
     y -= 58;
 
     ctx.font = 'bold 150px system-ui, sans-serif';
-    ctx.fillText(t.hora, xHora - 4, y);
+    ctx.fillText(t.hora, x - 4, y);
+    const yArriba = y - 108; // parte de arriba de los números de la hora
 
     ctx.shadowBlur = 0;
     ctx.shadowColor = 'transparent';
+
+    // Logo a la izquierda, centrado con el bloque, y una línea que los separa
+    if (conLogoAlLado) {
+        const centro = (yArriba + yAbajo) / 2;
+        dibujarLogo(ctx, logo, m, centro - logoLadoAlto / 2, logoLadoAncho, logoLadoAlto);
+        ctx.beginPath();
+        ctx.moveTo(m + logoLadoAncho + 20, yArriba + 6);
+        ctx.lineTo(m + logoLadoAncho + 20, yAbajo - 6);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+    }
 }
 
 // =====================================================

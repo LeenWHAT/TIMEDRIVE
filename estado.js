@@ -40,7 +40,7 @@ function guardarAjustes() {
 
 // ---------- Perfil ----------
 let perfil = Object.assign(
-    { nombre: '', cargo: '', cip: '', empresa: '', foto: '' },
+    { nombre: '', cargo: '', cip: '', empresa: '', foto: '', logoEmpresa: '' },
     leerJSON('timedrive-perfil', {})
 );
 
@@ -77,16 +77,22 @@ function activarObra(id) {
     cargarLogoObra();
 }
 
-// El logo de la obra activa se prepara como imagen para dibujarlo en el sello
+// Qué logo va en el sello: el de la obra; si no hay obra o no tiene logo,
+// el logo de mi empresa (Perfil); si tampoco hay, ninguno.
+function logoParaObra(obra) {
+    return (obra && obra.logo) || perfil.logoEmpresa || '';
+}
+
+// El logo se prepara como imagen para dibujarlo en el sello
 let imagenLogo = null;
 
 function cargarLogoObra() {
-    const obra = obraActiva();
+    const fuente = logoParaObra(obraActiva());
     imagenLogo = null;
-    if (obra && obra.logo) {
+    if (fuente) {
         const img = new Image();
         img.onload = () => { imagenLogo = img; };
-        img.src = obra.logo;
+        img.src = fuente;
     }
 }
 

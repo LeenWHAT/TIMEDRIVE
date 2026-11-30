@@ -1311,6 +1311,132 @@ button {
     color: #d93025;
 }
 
+.estado.plantel {
+    margin-right: 6px;
+    background: #fef7e0;
+    color: #a06a00;
+}
+
+.tira-item.es-plantel::before {
+    content: "⛑";
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    z-index: 1;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: #f9ab00;
+    font-size: 10px;
+}
+
+/* ---------- Detalle: solo comentario y dónde se guardó ---------- */
+.detalle-etiquetas {
+    margin-bottom: 4px;
+    color: #ffd54f;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.detalle-comentario {
+    margin-bottom: 6px;
+    color: #fff;
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.detalle-guardado {
+    color: #a9abb0;
+    font-size: 12px;
+}
+
+.boton-eliminar {
+    flex: 0 0 auto !important;
+    width: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #d93025;
+}
+
+/* ---------- Portada del banner ---------- */
+.banner {
+    overflow: hidden;
+}
+
+.banner-img,
+#portada-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.banner-volver,
+.banner .logo-app {
+    z-index: 1;
+}
+
+.banner-editar {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    z-index: 1;
+    padding: 5px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 11px;
+}
+
+.banner .logo-app {
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+/* El logo de la obra va DELANTE del banner */
+.evidencias-obra {
+    position: relative;
+    z-index: 2;
+}
+
+.portada-editor {
+    position: relative;
+    height: 110px;
+    margin-top: 12px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: repeating-linear-gradient(45deg, #3a3a38 0 12px, #2f2f2d 12px 24px);
+    cursor: grab;
+    touch-action: none;
+}
+
+.portada-editor:active {
+    cursor: grabbing;
+}
+
+.portada-vacia {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #cfd0d3;
+    font-size: 13px;
+}
+
+.portada-botones {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.portada-botones .boton {
+    padding: 10px 6px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
 .lista-elegir {
     display: flex;
     flex-direction: column;
@@ -1561,28 +1687,48 @@ button {
 
 .revision-acciones {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: 1fr 1.3fr 1fr;
+    gap: 8px;
 }
 
 .revision-alerta,
+.revision-plantel,
 .revision-compartir {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 11px;
+    gap: 4px;
+    padding: 9px 6px;
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.06);
     color: #fff;
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 600;
+    line-height: 1.2;
 }
 
 .revision-alerta.activa {
     border-color: #ff6b5e;
     background: #d93025;
+}
+
+/* Plantel técnico: amarillo de casco */
+.revision-plantel {
+    color: #ffd54f;
+}
+
+.revision-plantel.activa {
+    border-color: #ffd54f;
+    background: #f9ab00;
+    color: #1a1a1a;
+}
+
+.revision-ayuda-plantel {
+    color: #ffe082;
+    font-size: 12px;
+    line-height: 1.4;
 }
 
 .revision-compartir svg {
@@ -1994,6 +2140,29 @@ button {
     .revision-medio video {
         max-height: 55vh;
     }
+}
+
+/* ---------- Logo de mi empresa (Perfil) ---------- */
+.logo-empresa-fila {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-empresa-previa {
+    width: 72px;
+    height: 56px;
+}
+
+.logo-empresa-botones {
+    flex: 1;
+    display: flex;
+    gap: 8px;
+}
+
+.logo-empresa-botones .boton {
+    margin-top: 0;
+    cursor: pointer;
 }
 
 /* El video de la cámara no se muestra directamente: se dibuja en el visor */

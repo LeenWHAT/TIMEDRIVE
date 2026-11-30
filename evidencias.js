@@ -46,7 +46,8 @@ function crearTira(capturas) {
     tira.className = 'tira-horizontal';
     capturas.forEach((c) => {
         const item = document.createElement('button');
-        item.className = 'tira-item' + (c.tipo === 'video' ? ' es-video' : '') + (c.alerta ? ' es-alerta' : '');
+        item.className = 'tira-item' + (c.tipo === 'video' ? ' es-video' : '') +
+            (c.alerta ? ' es-alerta' : '') + (c.plantel ? ' es-plantel' : '');
         item.setAttribute('aria-label', (c.tipo === 'video' ? 'Video' : 'Foto') + ' de las ' + horaMinutos(new Date(c.fecha)));
         const img = document.createElement('img');
         img.src = c.miniatura;
@@ -71,6 +72,10 @@ async function renderEvidencias() {
     const obra = obraActiva();
     const dia = diaEvidencias || claveDia(Date.now());
     const fecha = fechaDeClave(dia);
+
+    // Portada (foto de fondo del banner)
+    aplicarPortada(bannerImg, obra && obra.portada, obra && obra.portadaPos);
+    document.getElementById('banner-editar').hidden = !obra;
 
     // Cabecera de la obra
     evidenciasNombre.textContent = obra ? obra.nombre : 'Sin obra';
@@ -213,6 +218,114 @@ async function renderColaboradores(obra, otros) {
         colaboradoresCaja.appendChild(ayuda);
     }
 }
+
+// =====================================================
+// FOTO DE PORTADA DEL BANNER
+// Se guarda en esta obra (en el celular) con su posición y zoom:
+//   portadaPos = { x: 0–100, y: 0–100, zoom: 1–3 }
+// x / y indican qué parte de la foto queda al centro (50, 50 = centrada).
+// =====================================================
+
+const bannerImg = document.getElementById('banner-img');
+const portadaImg = document.getElementById('portada-img');
+const portadaEditor = document.getElementById('portada-editor');
+const portadaVacia = document.getElementById('portada-vacia');
+const portadaZoom = document.getElementById('portada-zoom');
+
+let portadaTemporal = null;                      // foto elegida (aún sin guardar)
+let posTemporal = { x: 50, y: 50, zoom: 1 };
+
+function aplicarPortada(img, foto, pos) {
+    if (!foto) {
+        img.hidden = true;
+        img.removeAttribute('src');
+        return;
+    }
+    const p = pos || { x: 50, y: 50, zoom: 1 };
+    img.src = foto;
+    img.style.objectPosition = p.x + '% ' + p.y + '%';
+    img.style.transformOrigin = p.x + '% ' + p.y + '%';
+    img.style.transform = 'scale(' + p.zoom + ')';
+    img.hidden = false;
+}
+
+function pintarEditorPortada() {
+    aplicarPortada(portadaImg, portadaTemporal, posTemporal);
+    portadaVacia.hidden = Boolean(portadaTemporal);
+    portadaZoom.value = posTemporal.zoom;
+}
+
+document.getElementById('banner-editar').addEventListener('click', () => {
+    const obra = obraActiva();
+    if (!obra) return;
+    portadaTemporal = obra.portada || null;
+    posTemporal = Object.assign({ x: 50, y: 50, zoom: 1 }, obra.portadaPos);
+    pintarEditorPortada();
+    abrirHoja('hoja-portada');
+});
+
+document.getElementById('portada-archivo').addEventListener('change', async (evento) => {
+    const archivo = evento.target.files[0];
+    if (!archivo) return;
+    try {
+        // 1400 px de lado: buena calidad sin ocupar mucho espacio
+        portadaTemporal = await redimensionarImagen(archivo, 1400, 0.82);
+        posTemporal = { x: 50, y: 50, zoom: 1 };
+        pintarEditorPortada();
+    } catch (error) {
+        mostrarAviso('No se pudo leer esa imagen.');
+    }
+    evento.target.value = '';
+});
+
+portadaZoom.addEventListener('input', () => {
+    posTemporal.zoom = Number(portadaZoom.value);
+    pintarEditorPortada();
+});
+
+document.getElementById('portada-centrar').addEventListener('click', () => {
+    posTemporal = { x: 50, y: 50, zoom: 1 };
+    pintarEditorPortada();
+});
+
+document.getElementById('portada-quitar').addEventListener('click', () => {
+    portadaTemporal = null;
+    pintarEditorPortada();
+});
+
+// Arrastrar con el dedo (o el mouse) para mover la foto
+let arrastre = null;
+
+portadaEditor.addEventListener('pointerdown', (evento) => {
+    if (!portadaTemporal) return;
+    arrastre = { x: evento.clientX, y: evento.clientY, inicio: Object.assign({}, posTemporal) };
+    portadaEditor.setPointerCapture(evento.pointerId);
+});
+
+portadaEditor.addEventListener('pointermove', (evento) => {
+    if (!arrastre) return;
+    const caja = portadaEditor.getBoundingClientRect();
+    // Mover la foto hacia la derecha muestra más de su lado izquierdo (el % baja)
+    const dx = (evento.clientX - arrastre.x) / caja.width * 100 / posTemporal.zoom;
+    const dy = (evento.clientY - arrastre.y) / caja.height * 100 / posTemporal.zoom;
+    posTemporal.x = Math.min(100, Math.max(0, arrastre.inicio.x - dx));
+    posTemporal.y = Math.min(100, Math.max(0, arrastre.inicio.y - dy));
+    pintarEditorPortada();
+});
+
+['pointerup', 'pointercancel'].forEach((tipo) => {
+    portadaEditor.addEventListener(tipo, () => { arrastre = null; });
+});
+
+document.getElementById('portada-guardar').addEventListener('click', () => {
+    const obra = obraActiva();
+    if (!obra) return;
+    obra.portada = portadaTemporal;
+    obra.portadaPos = portadaTemporal ? Object.assign({}, posTemporal) : null;
+    guardarObras();
+    cerrarHoja('hoja-portada');
+    renderEvidencias();
+});
 
 // Cada minuto se vuelve a ordenar (quien tomó la última foto sube)
 setInterval(() => {
