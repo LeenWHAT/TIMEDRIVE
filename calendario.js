@@ -517,10 +517,25 @@ compartirEnviar.addEventListener('click', async () => {
         mostrarAviso(t('Este navegador no permite compartir fotos. Ábrelo desde el celular.'), 5000);
         return;
     }
+    // WhatsApp en Android: si recibe VARIAS fotos junto con un texto, a veces se queda
+    // solo con el texto. Por eso con varias fotos se envían solo las fotos, y el texto
+    // se copia al portapapeles para pegarlo en el chat si se quiere.
+    const texto = textoCompartirDia(elegidas);
+    const varias = archivos.length > 1;
+    let textoCopiado = false;
+    if (varias && navigator.clipboard) {
+        try {
+            await navigator.clipboard.writeText(texto);
+            textoCopiado = true;
+        } catch (error) {
+            textoCopiado = false;
+        }
+    }
     try {
-        await navigator.share({ files: archivos, text: textoCompartirDia(elegidas) });
+        await navigator.share(varias ? { files: archivos } : { files: archivos, text: texto });
         salirModoCompartir();
         if (sinArchivo) mostrarAviso(tn(sinArchivo, '1 foto no se envió porque solo está en Drive.', '{n} fotos no se enviaron porque solo están en Drive.'), 5000);
+        else if (textoCopiado) mostrarAviso(t('El resumen del día quedó copiado: pégalo en el chat si quieres enviarlo.'), 5000);
     } catch (error) {
         // AbortError = la persona cerró el menú de compartir
         if (error.name !== 'AbortError') mostrarAviso(t('No se pudo compartir ({e}).', { e: error.message }), 5000);

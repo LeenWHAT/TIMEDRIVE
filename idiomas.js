@@ -133,7 +133,8 @@ const TRADUCCIONES = {
     'Este navegador no permite compartir fotos. Ábrelo desde el celular.': ["This browser can't share photos. Open it on your phone.", 'Este navegador não permite compartilhar fotos. Abra pelo celular.'],
     '1 foto no se envió porque solo está en Drive.': ["1 photo wasn't sent because it's only in Drive.", '1 foto não foi enviada porque só está no Drive.'],
     '{n} fotos no se enviaron porque solo están en Drive.': ["{n} photos weren't sent because they're only in Drive.", '{n} fotos não foram enviadas porque só estão no Drive.'],
-    'No se pudo compartir ({e}).': ["Couldn't share ({e}).", 'Não foi possível compartilhar ({e}).'],
+    'El resumen del día quedó copiado: pégalo en el chat si quieres enviarlo.': ["The day's summary was copied: paste it in the chat if you want to send it.", 'O resumo do dia foi copiado: cole no chat se quiser enviá-lo.'],
+    'No se pudo compartir ({e}).':["Couldn't share ({e}).", 'Não foi possível compartilhar ({e}).'],
 
     // Detalle: deslizar y compartir
     'Foto anterior': ['Previous photo', 'Foto anterior'],
