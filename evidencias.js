@@ -23,6 +23,11 @@ function abrirEvidencias(dia) {
 
 document.getElementById('evidencias-volver').addEventListener('click', () => mostrarPantalla('calendario'));
 
+// Compartir por WhatsApp: abre las fotos del día con todas marcadas
+document.getElementById('evidencias-compartir').addEventListener('click', () => {
+    compartirFotosDelDia(diaEvidencias || claveDia(Date.now()));
+});
+
 // Círculo con la foto de la persona o su inicial
 function crearAvatar(nombre, foto, clase = '') {
     const avatar = document.createElement('span');
@@ -91,6 +96,7 @@ async function renderEvidencias() {
 
     const capturas = (await capturasDeLaObra()).filter((c) => claveDia(c.fecha) === dia);
     const alertas = capturas.filter((c) => c.alerta).length;
+    document.getElementById('evidencias-compartir').hidden = capturas.length === 0;
     evidenciasResumen.textContent =
         mayusculaInicial(DIAS_LARGOS[fecha.getDay()]) + ' ' + textoDiaMes(fecha) +
         ' · ' + textoCantidad(capturas.length) + (alertas ? ' · ⚠ ' + alertas : '');

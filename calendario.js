@@ -424,14 +424,23 @@ const seleccion = new Set();
 const archivosPreparados = new Map();   // id → archivo listo para compartir (solo en memoria)
 let preparando = 0;
 
-botonCompartirDia.addEventListener('click', () => {
+botonCompartirDia.addEventListener('click', iniciarModoCompartir);
+
+// También se usa desde Evidencias (obra): abre el día y entra directo a elegir
+async function compartirFotosDelDia(clave) {
+    await abrirDia(clave);
+    iniciarModoCompartir();
+}
+
+function iniciarModoCompartir() {
+    if (capturasDiaVisibles.length === 0) return;
     modoCompartir = true;
     seleccion.clear();
     capturasDiaVisibles.forEach((c) => seleccion.add(c.id));
     barraCompartir.hidden = false;
     renderDia();
     prepararArchivos(capturasDiaVisibles);
-});
+}
 
 // Se preparan los archivos ANTES de presionar "Compartir": el celular solo permite
 // abrir el menú de compartir justo después de un toque, sin esperas largas.
