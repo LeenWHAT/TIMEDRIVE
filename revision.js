@@ -211,7 +211,8 @@ function textoParaCompartir(datos, comentario, alerta, obraNombre) {
 async function compartirArchivo(archivo, nombre, tipo, texto) {
     try {
         if (archivo && navigator.canShare) {
-            const fichero = new File([archivo], nombre, { type: tipo });
+            // Si ya viene preparado (archivoParaCompartir), se usa tal cual
+            const fichero = archivo instanceof File ? archivo : new File([archivo], nombre, { type: tipo });
             if (navigator.canShare({ files: [fichero] })) {
                 // Sin texto: se envía solo la foto o el video
                 await navigator.share(texto ? { files: [fichero], text: texto } : { files: [fichero] });

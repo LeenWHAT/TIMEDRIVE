@@ -138,7 +138,7 @@ const TRADUCCIONES = {
     // Detalle: deslizar y compartir
     'Foto anterior': ['Previous photo', 'Foto anterior'],
     'Foto siguiente': ['Next photo', 'Próxima foto'],
-    'Trayendo la foto de Drive… intenta de nuevo en un momento.': ['Getting the photo from Drive… try again in a moment.', 'Trazendo a foto do Drive… tente de novo em instantes.'],
+    'Preparando la foto… intenta de nuevo en un momento.': ['Preparing the photo… try again in a moment.', 'Preparando a foto… tente de novo em instantes.'],
     'Esta foto solo está en Drive. Inicia sesión para compartirla.': ["This photo is only in Drive. Sign in to share it.", 'Esta foto só está no Drive. Entre para compartilhá-la.'],
 
     // Detalle de una captura

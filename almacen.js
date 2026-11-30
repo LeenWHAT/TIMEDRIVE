@@ -227,6 +227,17 @@ async function obtenerArchivoCaptura(c) {
     return null;
 }
 
+// Prepara un archivo para compartirlo con otras apps (WhatsApp, etc.):
+//  - lo copia a la memoria (algunas apps no logran leer archivos guardados en el navegador),
+//  - le pone un nombre simple, sin espacios: "TIMEDRIVE_2026-11-30_15-43-05.jpg",
+//  - y un tipo exacto ("image/jpeg", "video/mp4"), sin datos extra.
+async function archivoParaCompartir(archivo, nombre, tipo) {
+    const datos = await archivo.arrayBuffer();
+    const nombreLimpio = String(nombre || 'TIMEDRIVE.jpg').replace(/[^\w.-]+/g, '_');
+    const tipoLimpio = String(tipo || archivo.type || 'image/jpeg').split(';')[0].trim();
+    return new File([datos], nombreLimpio, { type: tipoLimpio, lastModified: Date.now() });
+}
+
 async function contarPendientes() {
     const todas = await leerTodasLasCapturas();
     return todas.filter((c) => c.estado === 'pendiente').length;

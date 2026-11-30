@@ -451,7 +451,9 @@ async function prepararArchivos(capturas) {
     await Promise.all(faltan.map(async (c) => {
         try {
             const archivo = await obtenerArchivoCaptura(c);
-            if (archivo && modoCompartir) archivosPreparados.set(c.id, archivo);
+            if (archivo && modoCompartir) {
+                archivosPreparados.set(c.id, await archivoParaCompartir(archivo, c.nombre, c.mime));
+            }
         } catch (error) {
             console.log('No se pudo preparar ' + c.nombre + ':', error);
         }
@@ -489,8 +491,8 @@ compartirEnviar.addEventListener('click', async () => {
     const archivos = [];
     let sinArchivo = 0;
     elegidas.forEach((c) => {
-        const archivo = archivosPreparados.get(c.id);
-        if (archivo) archivos.push(new File([archivo], c.nombre, { type: c.mime || archivo.type }));
+        const archivo = archivosPreparados.get(c.id);   // ya está listo en memoria
+        if (archivo && archivo.size > 0) archivos.push(archivo);
         else sinArchivo++;
     });
 
@@ -553,7 +555,7 @@ async function mostrarCapturaDetalle(direccion) {
     if (urlDetalle) URL.revokeObjectURL(urlDetalle);
     urlDetalle = null;
     capturaDetalle = c;
-    archivoDetalle = c.archivo || null;
+    archivoDetalle = null;
     detalleMedio.innerHTML = '';
 
     let medio;
@@ -583,12 +585,12 @@ async function mostrarCapturaDetalle(direccion) {
     detalleAnterior.hidden = !varias || indiceDetalle === 0;
     detalleSiguiente.hidden = !varias || indiceDetalle === listaDetalle.length - 1;
 
-    // Si la foto solo está en Drive, se trae a memoria para poder compartirla al instante
-    if (!archivoDetalle && c.driveId && sesionActiva()) {
-        descargarDeDrive(c.driveId)
-            .then((archivo) => { if (capturaDetalle === c) archivoDetalle = archivo; })
-            .catch((error) => console.log('No se pudo traer de Drive:', error));
-    }
+    // Se deja lista en memoria para que "Compartir" responda al instante
+    // (si solo está en Drive, se trae de ahí sin guardarla en el celular)
+    obtenerArchivoCaptura(c)
+        .then((archivo) => (archivo ? archivoParaCompartir(archivo, c.nombre, c.mime) : null))
+        .then((archivo) => { if (capturaDetalle === c) archivoDetalle = archivo; })
+        .catch((error) => console.log('No se pudo preparar para compartir:', error));
 
     // Solo el comentario y dónde quedó guardada: el resto ya está en el sello de la foto
     detalleInfo.innerHTML = '';
@@ -760,12 +762,12 @@ document.getElementById('detalle-compartir').addEventListener('click', () => {
     const c = capturaDetalle;
     if (!c) return;
     if (!archivoDetalle) {
-        if (c.driveId && sesionActiva()) mostrarAviso(t('Trayendo la foto de Drive… intenta de nuevo en un momento.'));
+        if (c.archivo || (c.driveId && sesionActiva())) mostrarAviso(t('Preparando la foto… intenta de nuevo en un momento.'));
         else mostrarAviso(t('Esta foto solo está en Drive. Inicia sesión para compartirla.'), 5000);
         return;
     }
     // Solo la foto o el video, sin texto
-    compartirArchivo(archivoDetalle, c.nombre, c.mime || archivoDetalle.type, '');
+    compartirArchivo(archivoDetalle, archivoDetalle.name, archivoDetalle.type, '');
 });
 
 detalleDescargar.addEventListener('click', () => {
