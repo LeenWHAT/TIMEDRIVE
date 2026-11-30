@@ -56,7 +56,7 @@ function crearTira(capturas) {
         hora.className = 'tira-hora';
         hora.textContent = horaMinutos(new Date(c.fecha));
         item.append(img, hora);
-        item.addEventListener('click', () => abrirDetalle(c.id));
+        item.addEventListener('click', () => abrirDetalle(c.id, capturas.map((x) => x.id)));
         tira.appendChild(item);
     });
     return tira;

@@ -18,7 +18,7 @@ let mesVisible = new Date();          // cualquier fecha dentro del mes que se m
 mesVisible.setDate(1);
 let diaSeleccionado = null;           // clave "2026-11-20"
 let diaAbierto = null;                // día que se ve en "Fotos del día"
-let ordenAscendente = true;
+let ordenAscendente = false;          // false = la foto más reciente arriba
 let capturasCalendario = [];
 
 // Clave de un día en hora local: "2026-11-20"
@@ -278,11 +278,14 @@ document.getElementById('mes-siguiente').addEventListener('click', () => {
 
 // ---------- Fotos del día ----------
 
+let capturasDiaVisibles = [];   // las capturas del día, en el orden en que se ven
+
 async function abrirDia(clave) {
     diaAbierto = clave;
     diaSeleccionado = clave;
     const fecha = fechaDeClave(clave);
     mesVisible = new Date(fecha.getFullYear(), fecha.getMonth(), 1);
+    salirModoCompartir(false);
     mostrarPantalla('dia');
     await renderDia();
 }
@@ -290,8 +293,10 @@ async function abrirDia(clave) {
 async function renderDia() {
     if (!diaAbierto) return;
     capturasCalendario = await capturasDeLaObra();
-    const capturas = capturasCalendario.filter((c) => claveDia(c.fecha) === diaAbierto);
-    if (!ordenAscendente) capturas.reverse();
+    const capturas = capturasCalendario
+        .filter((c) => claveDia(c.fecha) === diaAbierto)
+        .sort((a, b) => (ordenAscendente ? a.fecha - b.fecha : b.fecha - a.fecha));
+    capturasDiaVisibles = capturas;
 
     const fecha = fechaDeClave(diaAbierto);
     diaTitulo.textContent = textoDiaMes(fecha);
@@ -301,8 +306,13 @@ async function renderDia() {
     ordenBoton.textContent = t('Hora de captura') + ' ' + (ordenAscendente ? '↑' : '↓');
     ordenTexto.textContent = ordenAscendente ? t('De primera a última') : t('De última a primera');
 
+    // La lista de ids sirve para deslizar entre fotos en el detalle
+    const ids = capturas.map((c) => c.id);
     listaDia.innerHTML = '';
-    capturas.forEach((c) => listaDia.appendChild(crearTarjetaFoto(c)));
+    listaDia.classList.toggle('seleccionando', modoCompartir);
+    capturas.forEach((c) => listaDia.appendChild(crearTarjetaFoto(c, ids)));
+    botonCompartirDia.hidden = capturas.length === 0 || modoCompartir;
+    if (modoCompartir) actualizarBarraCompartir();
 
     const pendientes = capturas.filter((c) => c.estado === 'pendiente').length;
     diaPie.textContent = pendientes
@@ -310,11 +320,11 @@ async function renderDia() {
         : '';
 }
 
-function crearTarjetaFoto(c) {
+function crearTarjetaFoto(c, ids) {
     const tarjeta = document.createElement('button');
-    tarjeta.className = 'tarjeta-foto';
+    tarjeta.className = 'tarjeta-foto' + (modoCompartir && seleccion.has(c.id) ? ' seleccionada' : '');
     tarjeta.innerHTML =
-        '<div class="tarjeta-foto-imagen"><img alt=""></div>' +
+        '<div class="tarjeta-foto-imagen"><img alt=""><span class="marca-seleccion" aria-hidden="true"></span></div>' +
         '<div class="tarjeta-foto-datos">' +
         '<p class="tarjeta-foto-hora"></p>' +
         '<p class="tarjeta-foto-tipo"></p>' +
@@ -376,7 +386,17 @@ function crearTarjetaFoto(c) {
         estado.textContent = t('Solo en el celular');
     }
 
-    tarjeta.addEventListener('click', () => abrirDetalle(c.id));
+    tarjeta.addEventListener('click', () => {
+        if (modoCompartir) {
+            // Elegir qué fotos se envían: tocar marca o desmarca
+            if (seleccion.has(c.id)) seleccion.delete(c.id);
+            else seleccion.add(c.id);
+            tarjeta.classList.toggle('seleccionada', seleccion.has(c.id));
+            actualizarBarraCompartir();
+        } else {
+            abrirDetalle(c.id, ids);
+        }
+    });
     return tarjeta;
 }
 
@@ -385,7 +405,118 @@ ordenBoton.addEventListener('click', () => {
     renderDia();
 });
 
-document.getElementById('volver-calendario').addEventListener('click', () => mostrarPantalla('calendario'));
+document.getElementById('volver-calendario').addEventListener('click', () => {
+    salirModoCompartir(false);
+    mostrarPantalla('calendario');
+});
+
+// ---------- Compartir varias fotos del día por WhatsApp ----------
+// Al entrar se marcan TODAS las del día; la persona desmarca las que no quiere enviar.
+// Las fotos que solo están en Drive se traen a la memoria (no se guardan en el celular).
+
+const botonCompartirDia = document.getElementById('dia-compartir');
+const barraCompartir = document.getElementById('barra-compartir');
+const compartirCuenta = document.getElementById('compartir-cuenta');
+const compartirTodas = document.getElementById('compartir-todas');
+const compartirEnviar = document.getElementById('compartir-enviar');
+let modoCompartir = false;
+const seleccion = new Set();
+const archivosPreparados = new Map();   // id → archivo listo para compartir (solo en memoria)
+let preparando = 0;
+
+botonCompartirDia.addEventListener('click', () => {
+    modoCompartir = true;
+    seleccion.clear();
+    capturasDiaVisibles.forEach((c) => seleccion.add(c.id));
+    barraCompartir.hidden = false;
+    renderDia();
+    prepararArchivos(capturasDiaVisibles);
+});
+
+// Se preparan los archivos ANTES de presionar "Compartir": el celular solo permite
+// abrir el menú de compartir justo después de un toque, sin esperas largas.
+async function prepararArchivos(capturas) {
+    const faltan = capturas.filter((c) => !archivosPreparados.has(c.id));
+    preparando += faltan.length;
+    actualizarBarraCompartir();
+    await Promise.all(faltan.map(async (c) => {
+        try {
+            const archivo = await obtenerArchivoCaptura(c);
+            if (archivo && modoCompartir) archivosPreparados.set(c.id, archivo);
+        } catch (error) {
+            console.log('No se pudo preparar ' + c.nombre + ':', error);
+        }
+        preparando--;
+        actualizarBarraCompartir();
+    }));
+}
+
+function actualizarBarraCompartir() {
+    const n = seleccion.size;
+    compartirCuenta.textContent = tn(n, '1 seleccionada', '{n} seleccionadas');
+    compartirTodas.textContent = n === capturasDiaVisibles.length ? t('Desmarcar todas') : t('Marcar todas');
+    compartirEnviar.textContent = preparando > 0 ? t('Preparando…') : t('Compartir ({n})', { n: n });
+    compartirEnviar.disabled = n === 0 || preparando > 0;
+}
+
+function salirModoCompartir(volverADibujar = true) {
+    modoCompartir = false;
+    seleccion.clear();
+    archivosPreparados.clear();
+    barraCompartir.hidden = true;
+    if (volverADibujar) renderDia();
+}
+
+document.getElementById('compartir-cancelar').addEventListener('click', () => salirModoCompartir());
+
+compartirTodas.addEventListener('click', () => {
+    if (seleccion.size === capturasDiaVisibles.length) seleccion.clear();
+    else capturasDiaVisibles.forEach((c) => seleccion.add(c.id));
+    renderDia();
+});
+
+// Texto que acompaña a las fotos: obra, fecha, lugares y comentarios
+function textoCompartirDia(capturas) {
+    const fecha = new Date(capturas[0].fecha);
+    const lineas = [];
+    if (capturas[0].obraNombre) lineas.push(t('Obra: {o}', { o: capturas[0].obraNombre }));
+    lineas.push(fecha.getDate() + ' ' + MESES[fecha.getMonth()] + ' ' + fecha.getFullYear() + ' · ' + textoCantidad(capturas.length));
+    const lugares = [...new Set(capturas.map((c) => c.lugar).filter(Boolean))];
+    if (lugares.length) lineas.push(lugares.join(' · '));
+    capturas.filter((c) => c.comentario).forEach((c) => {
+        lineas.push('• ' + horaMinutos(new Date(c.fecha)) + ' ' + (c.alerta ? '⚠ ' : '') + c.comentario);
+    });
+    lineas.push(t('— Enviado con TIMEDRIVE'));
+    return lineas.join('\n');
+}
+
+compartirEnviar.addEventListener('click', async () => {
+    const elegidas = capturasDiaVisibles.filter((c) => seleccion.has(c.id));
+    const archivos = [];
+    let sinArchivo = 0;
+    elegidas.forEach((c) => {
+        const archivo = archivosPreparados.get(c.id);
+        if (archivo) archivos.push(new File([archivo], c.nombre, { type: c.mime || archivo.type }));
+        else sinArchivo++;
+    });
+
+    if (archivos.length === 0) {
+        mostrarAviso(t('Estas fotos solo están en Drive. Inicia sesión para compartirlas.'), 5000);
+        return;
+    }
+    if (!navigator.canShare || !navigator.canShare({ files: archivos })) {
+        mostrarAviso(t('Este navegador no permite compartir fotos. Ábrelo desde el celular.'), 5000);
+        return;
+    }
+    try {
+        await navigator.share({ files: archivos, text: textoCompartirDia(elegidas) });
+        salirModoCompartir();
+        if (sinArchivo) mostrarAviso(tn(sinArchivo, '1 foto no se envió porque solo está en Drive.', '{n} fotos no se enviaron porque solo están en Drive.'), 5000);
+    } catch (error) {
+        // AbortError = la persona cerró el menú de compartir
+        if (error.name !== 'AbortError') mostrarAviso(t('No se pudo compartir ({e}).', { e: error.message }), 5000);
+    }
+});
 
 // Botón "Galería" de la cámara: abre el día de la última captura
 async function abrirUltimoDia() {
@@ -404,13 +535,30 @@ const detalleMedio = document.getElementById('detalle-medio');
 const detalleInfo = document.getElementById('detalle-info');
 const detalleDescargar = document.getElementById('detalle-descargar');
 const detalleDrive = document.getElementById('detalle-drive');
+const detalleContador = document.getElementById('detalle-contador');
+const detalleAnterior = document.getElementById('detalle-anterior');
+const detalleSiguiente = document.getElementById('detalle-siguiente');
 let urlDetalle = null;
 let capturaDetalle = null;
+let archivoDetalle = null;    // el archivo listo para compartir (si solo está en Drive, se trae a memoria)
+let listaDetalle = [];        // ids de las fotos entre las que se puede deslizar
+let indiceDetalle = 0;
 
-async function abrirDetalle(id) {
-    const c = await leerCaptura(id);
+// lista = ids en el mismo orden en que se ven (día, evidencias, lugar)
+async function abrirDetalle(id, lista) {
+    listaDetalle = lista && lista.includes(id) ? lista.slice() : [id];
+    indiceDetalle = listaDetalle.indexOf(id);
+    await mostrarCapturaDetalle(0);
+}
+
+// direccion: 1 = entra desde la derecha, -1 = desde la izquierda, 0 = sin animación
+async function mostrarCapturaDetalle(direccion) {
+    const c = await leerCaptura(listaDetalle[indiceDetalle]);
     if (!c) return;
+    if (urlDetalle) URL.revokeObjectURL(urlDetalle);
+    urlDetalle = null;
     capturaDetalle = c;
+    archivoDetalle = c.archivo || null;
     detalleMedio.innerHTML = '';
 
     let medio;
@@ -430,7 +578,22 @@ async function abrirDetalle(id) {
             medio.src = c.miniatura; // el archivo completo solo está en Drive
         }
     }
+    medio.draggable = false;
+    if (direccion) medio.classList.add(direccion > 0 ? 'entra-derecha' : 'entra-izquierda');
     detalleMedio.appendChild(medio);
+
+    // "3 / 8" y flechas (solo si hay más de una)
+    const varias = listaDetalle.length > 1;
+    detalleContador.textContent = varias ? (indiceDetalle + 1) + ' / ' + listaDetalle.length : '';
+    detalleAnterior.hidden = !varias || indiceDetalle === 0;
+    detalleSiguiente.hidden = !varias || indiceDetalle === listaDetalle.length - 1;
+
+    // Si la foto solo está en Drive, se trae a memoria para poder compartirla al instante
+    if (!archivoDetalle && c.driveId && sesionActiva()) {
+        descargarDeDrive(c.driveId)
+            .then((archivo) => { if (capturaDetalle === c) archivoDetalle = archivo; })
+            .catch((error) => console.log('No se pudo traer de Drive:', error));
+    }
 
     // Solo el comentario y dónde quedó guardada: el resto ya está en el sello de la foto
     detalleInfo.innerHTML = '';
@@ -499,7 +662,14 @@ document.getElementById('detalle-eliminar').addEventListener('click', async () =
     }
 
     await eliminarCaptura(c.id);
-    cerrarDetalle();
+    // Si hay más fotos en la lista, se pasa a la siguiente en vez de cerrar
+    listaDetalle.splice(indiceDetalle, 1);
+    if (listaDetalle.length) {
+        indiceDetalle = Math.min(indiceDetalle, listaDetalle.length - 1);
+        mostrarCapturaDetalle(0);
+    } else {
+        cerrarDetalle();
+    }
     await refrescarUltimaMiniatura();
     avisarCambioCapturas();
     mostrarAviso(t('Eliminada.'));
@@ -511,9 +681,97 @@ function cerrarDetalle() {
     if (urlDetalle) URL.revokeObjectURL(urlDetalle);
     urlDetalle = null;
     capturaDetalle = null;
+    archivoDetalle = null;
+    listaDetalle = [];
 }
 
 document.getElementById('detalle-cerrar').addEventListener('click', cerrarDetalle);
+
+// ---------- Deslizar entre fotos ----------
+
+// paso: 1 = la siguiente, -1 = la anterior. Devuelve false si no hay más.
+function moverDetalle(paso) {
+    const nuevo = indiceDetalle + paso;
+    if (nuevo < 0 || nuevo >= listaDetalle.length) return false;
+    indiceDetalle = nuevo;
+    mostrarCapturaDetalle(paso);
+    return true;
+}
+
+detalleAnterior.addEventListener('click', () => moverDetalle(-1));
+detalleSiguiente.addEventListener('click', () => moverDetalle(1));
+
+// En la computadora: flechas del teclado
+document.addEventListener('keydown', (evento) => {
+    if (detalle.hidden) return;
+    if (evento.key === 'ArrowLeft') moverDetalle(-1);
+    if (evento.key === 'ArrowRight') moverDetalle(1);
+    if (evento.key === 'Escape') cerrarDetalle();
+});
+
+// En el celular: la foto sigue al dedo; si se arrastra lo suficiente, cambia
+let arrastreDetalle = null;
+
+detalleMedio.addEventListener('pointerdown', (evento) => {
+    if (listaDetalle.length < 2) return;
+    // En un video, la parte de abajo es la barra de reproducción: ahí no se desliza
+    const medio = detalleMedio.firstElementChild;
+    if (medio && medio.tagName === 'VIDEO') {
+        const caja = medio.getBoundingClientRect();
+        if (evento.clientY > caja.bottom - 60) return;
+    }
+    arrastreDetalle = { x: evento.clientX, y: evento.clientY, moviendo: false };
+});
+
+detalleMedio.addEventListener('pointermove', (evento) => {
+    if (!arrastreDetalle) return;
+    const dx = evento.clientX - arrastreDetalle.x;
+    const dy = evento.clientY - arrastreDetalle.y;
+    if (!arrastreDetalle.moviendo) {
+        if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
+        arrastreDetalle.moviendo = true;
+        detalleMedio.setPointerCapture(evento.pointerId);
+    }
+    // En la primera o la última foto, se mueve menos (como un resorte)
+    const enBorde = (dx > 0 && indiceDetalle === 0) || (dx < 0 && indiceDetalle === listaDetalle.length - 1);
+    const medio = detalleMedio.firstElementChild;
+    if (medio) {
+        medio.style.transition = 'none';
+        medio.style.transform = 'translateX(' + (enBorde ? dx / 3 : dx) + 'px)';
+    }
+});
+
+function terminarArrastreDetalle(evento) {
+    if (!arrastreDetalle) return;
+    const { moviendo, x } = arrastreDetalle;
+    arrastreDetalle = null;
+    if (!moviendo) return;
+    const dx = evento.clientX - x;
+    if (Math.abs(dx) > 60 && moverDetalle(dx < 0 ? 1 : -1)) return;
+    // No alcanzó: la foto vuelve a su lugar
+    const medio = detalleMedio.firstElementChild;
+    if (medio) {
+        medio.style.transition = 'transform 0.2s ease';
+        medio.style.transform = '';
+    }
+}
+
+detalleMedio.addEventListener('pointerup', terminarArrastreDetalle);
+detalleMedio.addEventListener('pointercancel', terminarArrastreDetalle);
+
+// ---------- Compartir esta foto por WhatsApp ----------
+
+document.getElementById('detalle-compartir').addEventListener('click', () => {
+    const c = capturaDetalle;
+    if (!c) return;
+    if (!archivoDetalle) {
+        if (c.driveId && sesionActiva()) mostrarAviso(t('Trayendo la foto de Drive… intenta de nuevo en un momento.'));
+        else mostrarAviso(t('Esta foto solo está en Drive. Inicia sesión para compartirla.'), 5000);
+        return;
+    }
+    compartirArchivo(archivoDetalle, c.nombre, c.mime || archivoDetalle.type,
+        textoParaCompartir(c, c.comentario, c.alerta, c.obraNombre));
+});
 
 detalleDescargar.addEventListener('click', () => {
     if (capturaDetalle && capturaDetalle.archivo) {

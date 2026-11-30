@@ -220,6 +220,13 @@ async function procesarCola(manual = false) {
     }
 }
 
+// El archivo completo de una captura: del celular, o de Drive si no quedó copia
+async function obtenerArchivoCaptura(c) {
+    if (c.archivo) return c.archivo;
+    if (c.driveId && sesionActiva()) return descargarDeDrive(c.driveId);
+    return null;
+}
+
 async function contarPendientes() {
     const todas = await leerTodasLasCapturas();
     return todas.filter((c) => c.estado === 'pendiente').length;

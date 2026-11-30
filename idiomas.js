@@ -121,6 +121,26 @@ const TRADUCCIONES = {
     '☁ Pendiente': ['☁ Pending', '☁ Pendente'],
     'Solo en el celular': ['Only on the phone', 'Só no celular'],
 
+    // Compartir varias fotos del día
+    'Compartir fotos del día': ["Share the day's photos", 'Compartilhar fotos do dia'],
+    '1 seleccionada': ['1 selected', '1 selecionada'],
+    '{n} seleccionadas': ['{n} selected', '{n} selecionadas'],
+    'Marcar todas': ['Select all', 'Marcar todas'],
+    'Desmarcar todas': ['Deselect all', 'Desmarcar todas'],
+    'Preparando…': ['Preparing…', 'Preparando…'],
+    'Compartir ({n})': ['Share ({n})', 'Compartilhar ({n})'],
+    'Estas fotos solo están en Drive. Inicia sesión para compartirlas.': ['These photos are only in Drive. Sign in to share them.', 'Estas fotos só estão no Drive. Entre para compartilhá-las.'],
+    'Este navegador no permite compartir fotos. Ábrelo desde el celular.': ["This browser can't share photos. Open it on your phone.", 'Este navegador não permite compartilhar fotos. Abra pelo celular.'],
+    '1 foto no se envió porque solo está en Drive.': ["1 photo wasn't sent because it's only in Drive.", '1 foto não foi enviada porque só está no Drive.'],
+    '{n} fotos no se enviaron porque solo están en Drive.': ["{n} photos weren't sent because they're only in Drive.", '{n} fotos não foram enviadas porque só estão no Drive.'],
+    'No se pudo compartir ({e}).': ["Couldn't share ({e}).", 'Não foi possível compartilhar ({e}).'],
+
+    // Detalle: deslizar y compartir
+    'Foto anterior': ['Previous photo', 'Foto anterior'],
+    'Foto siguiente': ['Next photo', 'Próxima foto'],
+    'Trayendo la foto de Drive… intenta de nuevo en un momento.': ['Getting the photo from Drive… try again in a moment.', 'Trazendo a foto do Drive… tente de novo em instantes.'],
+    'Esta foto solo está en Drive. Inicia sesión para compartirla.': ["This photo is only in Drive. Sign in to share it.", 'Esta foto só está no Drive. Entre para compartilhá-la.'],
+
     // Detalle de una captura
     '‹ Volver': ['‹ Back', '‹ Voltar'],
     'Descargar': ['Download', 'Baixar'],

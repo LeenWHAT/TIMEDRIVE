@@ -290,6 +290,15 @@ async function crearObraEnDrive(nombre, logoDataUrl) {
     return id;
 }
 
+// Trae un archivo de Drive a la memoria (para compartirlo sin guardarlo en el celular)
+async function descargarDeDrive(id) {
+    const respuesta = await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?alt=media', {
+        headers: { Authorization: 'Bearer ' + accessToken }
+    });
+    if (!respuesta.ok) throw new Error(await mensajeError(respuesta));
+    return respuesta.blob();
+}
+
 // Da acceso de edición a la carpeta de la obra (Google le envía un correo a cada uno)
 async function darAccesoAObra(obra, correo, enlace) {
     const url = 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(obra.id) +
