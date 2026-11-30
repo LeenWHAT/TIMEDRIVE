@@ -213,14 +213,19 @@ async function compartirArchivo(archivo, nombre, tipo, texto) {
         if (archivo && navigator.canShare) {
             const fichero = new File([archivo], nombre, { type: tipo });
             if (navigator.canShare({ files: [fichero] })) {
-                await navigator.share({ files: [fichero], text: texto });
+                // Sin texto: se envía solo la foto o el video
+                await navigator.share(texto ? { files: [fichero], text: texto } : { files: [fichero] });
                 return;
             }
+        }
+        if (!texto) {
+            mostrarAviso(t('Este navegador no permite compartir fotos. Ábrelo desde el celular.'), 5000);
+            return;
         }
         window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener');
     } catch (error) {
         // AbortError = el usuario cerró el menú de compartir; no es un error
-        if (error.name !== 'AbortError') {
+        if (error.name !== 'AbortError' && texto) {
             window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener');
         }
     }

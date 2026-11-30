@@ -484,21 +484,6 @@ compartirTodas.addEventListener('click', () => {
     renderDia();
 });
 
-// Texto que acompaña a las fotos: obra, fecha, lugares y comentarios
-function textoCompartirDia(capturas) {
-    const fecha = new Date(capturas[0].fecha);
-    const lineas = [];
-    if (capturas[0].obraNombre) lineas.push(t('Obra: {o}', { o: capturas[0].obraNombre }));
-    lineas.push(fecha.getDate() + ' ' + MESES[fecha.getMonth()] + ' ' + fecha.getFullYear() + ' · ' + textoCantidad(capturas.length));
-    const lugares = [...new Set(capturas.map((c) => c.lugar).filter(Boolean))];
-    if (lugares.length) lineas.push(lugares.join(' · '));
-    capturas.filter((c) => c.comentario).forEach((c) => {
-        lineas.push('• ' + horaMinutos(new Date(c.fecha)) + ' ' + (c.alerta ? '⚠ ' : '') + c.comentario);
-    });
-    lineas.push(t('— Enviado con TIMEDRIVE'));
-    return lineas.join('\n');
-}
-
 compartirEnviar.addEventListener('click', async () => {
     const elegidas = capturasDiaVisibles.filter((c) => seleccion.has(c.id));
     const archivos = [];
@@ -517,25 +502,11 @@ compartirEnviar.addEventListener('click', async () => {
         mostrarAviso(t('Este navegador no permite compartir fotos. Ábrelo desde el celular.'), 5000);
         return;
     }
-    // WhatsApp en Android: si recibe VARIAS fotos junto con un texto, a veces se queda
-    // solo con el texto. Por eso con varias fotos se envían solo las fotos, y el texto
-    // se copia al portapapeles para pegarlo en el chat si se quiere.
-    const texto = textoCompartirDia(elegidas);
-    const varias = archivos.length > 1;
-    let textoCopiado = false;
-    if (varias && navigator.clipboard) {
-        try {
-            await navigator.clipboard.writeText(texto);
-            textoCopiado = true;
-        } catch (error) {
-            textoCopiado = false;
-        }
-    }
+    // Solo las fotos y videos, sin texto ni descripción
     try {
-        await navigator.share(varias ? { files: archivos } : { files: archivos, text: texto });
+        await navigator.share({ files: archivos });
         salirModoCompartir();
         if (sinArchivo) mostrarAviso(tn(sinArchivo, '1 foto no se envió porque solo está en Drive.', '{n} fotos no se enviaron porque solo están en Drive.'), 5000);
-        else if (textoCopiado) mostrarAviso(t('El resumen del día quedó copiado: pégalo en el chat si quieres enviarlo.'), 5000);
     } catch (error) {
         // AbortError = la persona cerró el menú de compartir
         if (error.name !== 'AbortError') mostrarAviso(t('No se pudo compartir ({e}).', { e: error.message }), 5000);
@@ -793,8 +764,8 @@ document.getElementById('detalle-compartir').addEventListener('click', () => {
         else mostrarAviso(t('Esta foto solo está en Drive. Inicia sesión para compartirla.'), 5000);
         return;
     }
-    compartirArchivo(archivoDetalle, c.nombre, c.mime || archivoDetalle.type,
-        textoParaCompartir(c, c.comentario, c.alerta, c.obraNombre));
+    // Solo la foto o el video, sin texto
+    compartirArchivo(archivoDetalle, c.nombre, c.mime || archivoDetalle.type, '');
 });
 
 detalleDescargar.addEventListener('click', () => {
