@@ -209,14 +209,15 @@
                     <label class="campo">Cargo
                         <select id="perfil-cargo">
                             <option value="">Elegir…</option>
-                            <option>Asistente de obra</option>
-                            <option>Residente de obra</option>
-                            <option>Supervisor de obra</option>
-                            <option>Especialista SSOMA</option>
-                            <option>Especialista de calidad</option>
-                            <option>Practicante</option>
-                            <option>Contratista</option>
-                            <option>Otro</option>
+                            <!-- value fijo en español: así el cargo guardado no cambia al traducir -->
+                            <option value="Asistente de obra">Asistente de obra</option>
+                            <option value="Residente de obra">Residente de obra</option>
+                            <option value="Supervisor de obra">Supervisor de obra</option>
+                            <option value="Especialista SSOMA">Especialista SSOMA</option>
+                            <option value="Especialista de calidad">Especialista de calidad</option>
+                            <option value="Practicante">Practicante</option>
+                            <option value="Contratista">Contratista</option>
+                            <option value="Otro">Otro</option>
                         </select>
                     </label>
                     <label class="campo">CIP
@@ -273,6 +274,20 @@
                         </select>
                     </label>
                     <button class="boton" id="boton-subir-pendientes">Subir pendientes</button>
+                </div>
+
+                <!-- Idioma -->
+                <div class="tarjeta">
+                    <p class="tarjeta-titulo">IDIOMA</p>
+                    <label class="campo">Idioma de la app
+                        <!-- Cada idioma se escribe en su propio idioma, así siempre se reconoce -->
+                        <select id="ajuste-idioma">
+                            <option value="es">Español</option>
+                            <option value="en">English</option>
+                            <option value="pt">Português (Brasil)</option>
+                        </select>
+                    </label>
+                    <p class="ayuda-chica">También cambia el idioma de la fecha y la dirección del sello.</p>
                 </div>
 
                 <p class="pie">TIMEDRIVE · prototipo · <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a></p>
@@ -509,6 +524,7 @@
 
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script src="estado.js"></script>
+    <script src="idiomas.js"></script>
     <script src="app.js"></script>
     <script src="almacen.js"></script>
     <script src="google.js"></script>

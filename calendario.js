@@ -42,7 +42,7 @@ function agruparPorDia(capturas) {
 }
 
 function textoCantidad(n) {
-    return n + (n === 1 ? ' foto' : ' fotos');
+    return tn(n, '1 foto', '{n} fotos');
 }
 
 // El calendario muestra solo las capturas de la obra activa
@@ -61,7 +61,7 @@ const pastillaNombre = document.getElementById('pastilla-nombre');
 function renderPastillaObra() {
     const obra = obraActiva();
     pastillaObra.classList.toggle('con-obra', Boolean(obra));
-    pastillaNombre.textContent = obra ? obra.nombre : 'Sin obra';
+    pastillaNombre.textContent = obra ? obra.nombre : t('Sin obra');
     pastillaLogo.innerHTML = '';
     pastillaLogo.hidden = !(obra && obra.logo);
     if (obra && obra.logo) {
@@ -76,7 +76,7 @@ function renderPastillaObra() {
 pastillaObra.addEventListener('click', () => {
     const lista = document.getElementById('lista-elegir-obra');
     lista.innerHTML = '';
-    [{ id: null, nombre: 'Sin obra' }].concat(obras).forEach((obra) => {
+    [{ id: null, nombre: t('Sin obra') }].concat(obras).forEach((obra) => {
         const opcion = document.createElement('button');
         opcion.className = 'opcion-elegir' + ((obra.id || null) === (obraActivaId || null) ? ' elegida' : '');
         opcion.textContent = obra.nombre;
@@ -107,8 +107,8 @@ async function renderCalendario() {
     const diasConFotos = Object.keys(grupos).filter((clave) => clave.startsWith(prefijo)).sort();
     const totalMes = diasConFotos.reduce((suma, clave) => suma + grupos[clave].length, 0);
     mesResumen.textContent = diasConFotos.length === 0
-        ? 'Sin fotos este mes'
-        : (diasConFotos.length === 1 ? '1 día' : diasConFotos.length + ' días') + ' · ' + textoCantidad(totalMes);
+        ? t('Sin fotos este mes')
+        : tn(diasConFotos.length, '1 día', '{n} días') + ' · ' + textoCantidad(totalMes);
 
     // Si el día seleccionado no es de este mes, se elige el último día con fotos
     if (!diaSeleccionado || !diaSeleccionado.startsWith(prefijo) || !grupos[diaSeleccionado]) {
@@ -174,7 +174,7 @@ function renderBloqueObra(grupos) {
 
     // Alertas
     tarjetaAlertas.innerHTML =
-        '<span class="tarjeta-chica-titulo"><span class="icono-alerta">⚠</span> Alertas</span>' +
+        '<span class="tarjeta-chica-titulo"><span class="icono-alerta">⚠</span> ' + t('Alertas') + '</span>' +
         '<span class="tarjeta-chica-cuerpo"></span>';
     const cuerpoAlertas = tarjetaAlertas.querySelector('.tarjeta-chica-cuerpo');
     tarjetaAlertas.classList.toggle('hay-alertas', alertas.length > 0);
@@ -185,13 +185,13 @@ function renderBloqueObra(grupos) {
         img.alt = '';
         const texto = document.createElement('span');
         texto.className = 'tarjeta-chica-texto';
-        texto.textContent = (ultima.comentario || 'Sin comentario') + ' · ' + horaMinutos(new Date(ultima.fecha));
+        texto.textContent = (ultima.comentario || t('Sin comentario')) + ' · ' + horaMinutos(new Date(ultima.fecha));
         const cantidad = document.createElement('span');
         cantidad.className = 'tarjeta-chica-cantidad';
-        cantidad.textContent = alertas.length === 1 ? '1 alerta' : alertas.length + ' alertas';
+        cantidad.textContent = tn(alertas.length, '1 alerta', '{n} alertas');
         cuerpoAlertas.append(img, texto, cantidad);
     } else {
-        cuerpoAlertas.innerHTML = '<span class="tarjeta-chica-vacia">✓ Sin alertas este día</span>';
+        cuerpoAlertas.innerHTML = '<span class="tarjeta-chica-vacia">' + t('✓ Sin alertas este día') + '</span>';
     }
     tarjetaAlertas.onclick = alertas.length ? () => abrirDia(dia) : null;
 
@@ -202,7 +202,7 @@ function renderBloqueObra(grupos) {
         '<span class="tarjeta-chica-cantidad"></span>';
     const fecha = fechaDeClave(dia);
     tarjetaEvidencias.querySelector('.tarjeta-chica-titulo').textContent =
-        esHoy(dia) ? 'Evidencias de hoy' : 'Evidencias del ' + fecha.getDate() + ' ' + MESES[fecha.getMonth()].toLowerCase();
+        esHoy(dia) ? t('Evidencias de hoy') : t('Evidencias del {d}', { d: fecha.getDate() + ' ' + MESES[fecha.getMonth()].toLowerCase() });
     const mosaico = tarjetaEvidencias.querySelector('.mosaico');
     capturas.slice(-3).reverse().forEach((c) => {
         const img = document.createElement('img');
@@ -210,9 +210,9 @@ function renderBloqueObra(grupos) {
         img.alt = '';
         mosaico.appendChild(img);
     });
-    if (capturas.length === 0) mosaico.innerHTML = '<span class="tarjeta-chica-vacia">Aún sin evidencias</span>';
+    if (capturas.length === 0) mosaico.innerHTML = '<span class="tarjeta-chica-vacia">' + t('Aún sin evidencias') + '</span>';
     tarjetaEvidencias.querySelector('.tarjeta-chica-cantidad').textContent =
-        capturas.length ? textoCantidad(capturas.length) + ' ›' : 'Ver equipo ›';
+        capturas.length ? textoCantidad(capturas.length) + ' ›' : t('Ver equipo ›');
     tarjetaEvidencias.onclick = () => abrirEvidencias(dia);
 }
 
@@ -225,9 +225,9 @@ function renderResumenDia(grupos) {
         vacio.className = 'vacio-claro';
         vacio.textContent = capturasCalendario.length === 0
             ? (obras.length
-                ? 'Aún no hay fotos sin obra. Toca «Sin obra» arriba para ver otra obra.'
-                : 'Todavía no tienes fotos. Toma la primera desde la Cámara.')
-            : 'No hay fotos en este mes.';
+                ? t('Aún no hay fotos sin obra. Toca «Sin obra» arriba para ver otra obra.')
+                : t('Todavía no tienes fotos. Toma la primera desde la Cámara.'))
+            : t('No hay fotos en este mes.');
         resumenDia.appendChild(vacio);
         return;
     }
@@ -244,7 +244,7 @@ function renderResumenDia(grupos) {
         '<p class="tarjeta-dia-resumen"></p>' +
         '<div class="tira"></div>';
     tarjeta.querySelector('strong').textContent =
-        mayusculaInicial(DIAS_LARGOS[fecha.getDay()]) + ', ' + fecha.getDate() + ' de ' + MESES_LARGOS[fecha.getMonth()];
+        mayusculaInicial(DIAS_LARGOS[fecha.getDay()]) + ', ' + textoDiaMes(fecha);
     tarjeta.querySelector('.tarjeta-dia-resumen').textContent =
         textoCantidad(capturas.length) + ' · ' + horaMinutos(primera) +
         (capturas.length > 1 ? ' – ' + horaMinutos(ultima) : '');
@@ -291,19 +291,19 @@ async function renderDia() {
     if (!ordenAscendente) capturas.reverse();
 
     const fecha = fechaDeClave(diaAbierto);
-    diaTitulo.textContent = fecha.getDate() + ' de ' + MESES_LARGOS[fecha.getMonth()];
+    diaTitulo.textContent = textoDiaMes(fecha);
     diaSubtitulo.textContent = mayusculaInicial(DIAS_LARGOS[fecha.getDay()]) + ' · ' +
         fecha.getFullYear() + ' · ' + textoCantidad(capturas.length);
 
-    ordenBoton.textContent = 'Hora de captura ' + (ordenAscendente ? '↑' : '↓');
-    ordenTexto.textContent = ordenAscendente ? 'De primera a última' : 'De última a primera';
+    ordenBoton.textContent = t('Hora de captura') + ' ' + (ordenAscendente ? '↑' : '↓');
+    ordenTexto.textContent = ordenAscendente ? t('De primera a última') : t('De última a primera');
 
     listaDia.innerHTML = '';
     capturas.forEach((c) => listaDia.appendChild(crearTarjetaFoto(c)));
 
     const pendientes = capturas.filter((c) => c.estado === 'pendiente').length;
     diaPie.textContent = pendientes
-        ? pendientes + (pendientes === 1 ? ' captura pendiente' : ' capturas pendientes') + ' de subir a Drive.'
+        ? tn(pendientes, '1 captura pendiente de subir a Drive.', '{n} capturas pendientes de subir a Drive.')
         : '';
 }
 
@@ -328,8 +328,8 @@ function crearTarjetaFoto(c) {
     const conGps = c.lat !== null && c.lat !== undefined;
     tarjeta.querySelector('.tarjeta-foto-hora').textContent = horaMinutos(new Date(c.fecha));
     tarjeta.querySelector('.tarjeta-foto-tipo').textContent =
-        (c.tipo === 'video' ? 'VIDEO' : 'FOTO') + (conGps ? ' CON GPS' : ' SIN GPS');
-    tarjeta.querySelector('.tarjeta-foto-lugar').textContent = c.lugar || (conGps ? 'Sin dirección' : 'Sin ubicación');
+        t(c.tipo === 'video' ? 'VIDEO' : 'FOTO') + ' ' + t(conGps ? 'CON GPS' : 'SIN GPS');
+    tarjeta.querySelector('.tarjeta-foto-lugar').textContent = c.lugar || (conGps ? t('Sin dirección') : t('Sin ubicación'));
 
     const coordenadas = tarjeta.querySelector('.tarjeta-foto-coordenadas');
     if (conGps) {
@@ -337,7 +337,7 @@ function crearTarjetaFoto(c) {
         coordenadas.append(
             Math.abs(c.lat).toFixed(4) + '° ' + (c.lat >= 0 ? 'N' : 'S'),
             document.createElement('br'),
-            Math.abs(c.lon).toFixed(4) + '° ' + (c.lon >= 0 ? 'E' : 'O')
+            Math.abs(c.lon).toFixed(4) + '° ' + (c.lon >= 0 ? 'E' : t('O'))
         );
     }
 
@@ -352,25 +352,25 @@ function crearTarjetaFoto(c) {
     if (c.alerta) {
         const alerta = document.createElement('span');
         alerta.className = 'estado alerta';
-        alerta.textContent = '⚠ Alerta';
+        alerta.textContent = t('⚠ Alerta');
         datosTarjeta.insertBefore(alerta, estadoBase);
     }
     if (c.plantel) {
         const plantel = document.createElement('span');
         plantel.className = 'estado plantel';
-        plantel.textContent = '⛑ Plantel';
+        plantel.textContent = t('⛑ Plantel');
         datosTarjeta.insertBefore(plantel, estadoBase);
     }
 
     const estado = estadoBase;
     if (c.estado === 'subido') {
-        estado.textContent = '✓ En Drive';
+        estado.textContent = t('✓ En Drive');
         estado.classList.add('subido');
     } else if (c.estado === 'pendiente') {
-        estado.textContent = '☁ Pendiente';
+        estado.textContent = t('☁ Pendiente');
         estado.classList.add('pendiente');
     } else {
-        estado.textContent = 'Solo en el celular';
+        estado.textContent = t('Solo en el celular');
     }
 
     tarjeta.addEventListener('click', () => abrirDetalle(c.id));
@@ -432,8 +432,8 @@ async function abrirDetalle(id) {
     // Solo el comentario y dónde quedó guardada: el resto ya está en el sello de la foto
     detalleInfo.innerHTML = '';
     const etiquetas = [];
-    if (c.alerta) etiquetas.push('⚠ Alerta');
-    if (c.plantel) etiquetas.push('⛑ Plantel técnico');
+    if (c.alerta) etiquetas.push(t('⚠ Alerta'));
+    if (c.plantel) etiquetas.push(t('⛑ Plantel técnico'));
     if (etiquetas.length) {
         const fila = document.createElement('p');
         fila.className = 'detalle-etiquetas';
@@ -463,12 +463,12 @@ function textoDondeSeGuardo(c) {
     const ruta = [c.obraNombre ? 'TIMEDRIVE · ' + c.obraNombre : CARPETA_DRIVE];
     if (c.plantel) ruta.push(CARPETA_PLANTEL);
     if (c.estado === 'subido') {
-        return '✓ En Google Drive › ' + ruta.join(' › ') + (c.archivo ? '' : ' (sin copia en el celular)');
+        return t('✓ En Google Drive') + ' › ' + ruta.join(' › ') + (c.archivo ? '' : ' ' + t('(sin copia en el celular)'));
     }
     if (c.estado === 'pendiente') {
-        return (sesionActiva() ? '☁ Subiendo a Google Drive › ' : '📱 En el celular · se subirá a Drive › ') + ruta.join(' › ');
+        return (sesionActiva() ? t('☁ Subiendo a Google Drive') : t('📱 En el celular · se subirá a Drive')) + ' › ' + ruta.join(' › ');
     }
-    return '📱 Guardada solo en este celular';
+    return t('📱 Guardada solo en este celular');
 }
 
 // Eliminar: se borra del celular y, si ya estaba en Drive, va a la papelera de Drive
@@ -477,22 +477,21 @@ document.getElementById('detalle-eliminar').addEventListener('click', async () =
     const c = capturaDetalle;
     if (!c) return;
     if (subiendoIds.has(c.id)) {
-        mostrarAviso('Espera a que termine de subirse para eliminarla.');
+        mostrarAviso(t('Espera a que termine de subirse para eliminarla.'));
         return;
     }
 
-    const tipo = c.tipo === 'video' ? 'este video' : 'esta foto';
-    let mensaje = '¿Eliminar ' + tipo + '?\n\nSe borrará de la app';
-    if (c.driveId && sesionActiva()) mensaje += ' y se enviará a la papelera de Google Drive (se puede recuperar desde ahí durante 30 días).';
-    else if (c.driveId) mensaje += '. La copia en Google Drive no se tocará porque no hay sesión iniciada.';
-    else mensaje += '. No se puede deshacer.';
+    let mensaje = t(c.tipo === 'video' ? '¿Eliminar este video?' : '¿Eliminar esta foto?') + '\n\n';
+    if (c.driveId && sesionActiva()) mensaje += t('Se borrará de la app y se enviará a la papelera de Google Drive (se puede recuperar desde ahí durante 30 días).');
+    else if (c.driveId) mensaje += t('Se borrará de la app. La copia en Google Drive no se tocará porque no hay sesión iniciada.');
+    else mensaje += t('Se borrará de la app. No se puede deshacer.');
     if (!confirm(mensaje)) return;
 
     if (c.driveId && sesionActiva()) {
         try {
             await enviarAPapeleraDrive(c.driveId);
         } catch (error) {
-            if (!confirm('No se pudo enviar a la papelera de Drive (' + error.message + ').\n¿Eliminarla solo de la app?')) return;
+            if (!confirm(t('No se pudo enviar a la papelera de Drive ({e}).\n¿Eliminarla solo de la app?', { e: error.message }))) return;
         }
     }
 
@@ -500,7 +499,7 @@ document.getElementById('detalle-eliminar').addEventListener('click', async () =
     cerrarDetalle();
     await refrescarUltimaMiniatura();
     avisarCambioCapturas();
-    mostrarAviso('Eliminada.');
+    mostrarAviso(t('Eliminada.'));
 });
 
 function cerrarDetalle() {

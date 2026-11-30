@@ -27,7 +27,7 @@ document.getElementById('evidencias-volver').addEventListener('click', () => mos
 function crearAvatar(nombre, foto, clase = '') {
     const avatar = document.createElement('span');
     avatar.className = 'avatar-persona ' + clase;
-    avatar.title = nombre || 'Sin nombre';
+    avatar.title = nombre || t('Sin nombre');
     if (foto) {
         const img = document.createElement('img');
         img.src = foto;
@@ -48,7 +48,7 @@ function crearTira(capturas) {
         const item = document.createElement('button');
         item.className = 'tira-item' + (c.tipo === 'video' ? ' es-video' : '') +
             (c.alerta ? ' es-alerta' : '') + (c.plantel ? ' es-plantel' : '');
-        item.setAttribute('aria-label', (c.tipo === 'video' ? 'Video' : 'Foto') + ' de las ' + horaMinutos(new Date(c.fecha)));
+        item.setAttribute('aria-label', t(c.tipo === 'video' ? 'Video de las {h}' : 'Foto de las {h}', { h: horaMinutos(new Date(c.fecha)) }));
         const img = document.createElement('img');
         img.src = c.miniatura;
         img.alt = '';
@@ -78,7 +78,7 @@ async function renderEvidencias() {
     document.getElementById('banner-editar').hidden = !obra;
 
     // Cabecera de la obra
-    evidenciasNombre.textContent = obra ? obra.nombre : 'Sin obra';
+    evidenciasNombre.textContent = obra ? obra.nombre : t('Sin obra');
     evidenciasLogo.innerHTML = '';
     if (obra && obra.logo) {
         const img = document.createElement('img');
@@ -86,13 +86,13 @@ async function renderEvidencias() {
         img.alt = '';
         evidenciasLogo.appendChild(img);
     } else {
-        evidenciasLogo.textContent = 'Sin logo';
+        evidenciasLogo.textContent = t('Sin logo');
     }
 
     const capturas = (await capturasDeLaObra()).filter((c) => claveDia(c.fecha) === dia);
     const alertas = capturas.filter((c) => c.alerta).length;
     evidenciasResumen.textContent =
-        mayusculaInicial(DIAS_LARGOS[fecha.getDay()]) + ' ' + fecha.getDate() + ' de ' + MESES_LARGOS[fecha.getMonth()] +
+        mayusculaInicial(DIAS_LARGOS[fecha.getDay()]) + ' ' + textoDiaMes(fecha) +
         ' · ' + textoCantidad(capturas.length) + (alertas ? ' · ⚠ ' + alertas : '');
 
     // Agrupar por persona
@@ -114,17 +114,17 @@ async function renderEvidencias() {
     const miGrupo = document.createElement('section');
     miGrupo.className = 'grupo';
     miGrupo.appendChild(cabeceraGrupo(
-        'Mis evidencias',
-        perfil.cargo || 'Completa tu cargo en Perfil',
+        t('Mis evidencias'),
+        perfil.cargo ? t(perfil.cargo) : t('Completa tu cargo en Perfil'),
         crearAvatar(perfil.nombre || (usuarioGoogle && usuarioGoogle.nombre), perfil.foto || (usuarioGoogle && usuarioGoogle.foto)),
         mias
     ));
     const misFotos = mias.filter((c) => c.tipo === 'foto').reverse();
     const misVideos = mias.filter((c) => c.tipo === 'video').reverse();
-    miGrupo.appendChild(subtitulo('Fotos', misFotos.length));
-    miGrupo.appendChild(misFotos.length ? crearTira(misFotos) : vacio('Sin fotos este día.'));
-    miGrupo.appendChild(subtitulo('Videos', misVideos.length));
-    miGrupo.appendChild(misVideos.length ? crearTira(misVideos) : vacio('Sin videos este día.'));
+    miGrupo.appendChild(subtitulo(t('Fotos'), misFotos.length));
+    miGrupo.appendChild(misFotos.length ? crearTira(misFotos) : vacio(t('Sin fotos este día.')));
+    miGrupo.appendChild(subtitulo(t('Videos'), misVideos.length));
+    miGrupo.appendChild(misVideos.length ? crearTira(misVideos) : vacio(t('Sin videos este día.')));
     gruposEvidencias.appendChild(miGrupo);
 
     // 2. Los demás integrantes
@@ -133,7 +133,7 @@ async function renderEvidencias() {
         const grupo = document.createElement('section');
         grupo.className = 'grupo';
         grupo.appendChild(cabeceraGrupo(
-            persona.autorCargo || persona.autorNombre || 'Integrante',
+            (persona.autorCargo && t(persona.autorCargo)) || persona.autorNombre || t('Integrante'),
             persona.autorNombre || '',
             crearAvatar(persona.autorNombre, persona.autorFoto),
             lista
@@ -143,7 +143,7 @@ async function renderEvidencias() {
     });
 
     evidenciasPie.textContent = otros.length === 0
-        ? 'Las evidencias de los demás integrantes aparecerán aquí cuando se active la sincronización del equipo con Drive.'
+        ? t('Las evidencias de los demás integrantes aparecerán aquí cuando se active la sincronización del equipo con Drive.')
         : '';
 }
 
@@ -155,7 +155,7 @@ function cabeceraGrupo(titulo, detalle, avatar, capturas) {
     const fuerte = document.createElement('strong');
     fuerte.textContent = titulo;
     const chico = document.createElement('small');
-    const ultima = capturas.length ? ' · última ' + horaMinutos(new Date(capturas[capturas.length - 1].fecha)) : '';
+    const ultima = capturas.length ? ' · ' + t('última {h}', { h: horaMinutos(new Date(capturas[capturas.length - 1].fecha)) }) : '';
     chico.textContent = (detalle || '') + ultima;
     textos.append(fuerte, chico);
     cabecera.append(avatar, textos);
@@ -181,7 +181,7 @@ async function renderColaboradores(obra, otros) {
     colaboradoresCaja.innerHTML = '';
     const vistos = new Set();
 
-    const miNombre = perfil.nombre || (usuarioGoogle && usuarioGoogle.nombre) || 'Yo';
+    const miNombre = perfil.nombre || (usuarioGoogle && usuarioGoogle.nombre) || t('Yo');
     colaboradoresCaja.appendChild(crearAvatar(miNombre, perfil.foto || (usuarioGoogle && usuarioGoogle.foto), 'soy-yo'));
     if (usuarioGoogle) vistos.add(usuarioGoogle.correo);
 
@@ -213,8 +213,8 @@ async function renderColaboradores(obra, otros) {
         const ayuda = document.createElement('span');
         ayuda.className = 'colaboradores-ayuda';
         ayuda.textContent = obra && obra.rol === 'creador'
-            ? 'Invita a tu equipo desde Perfil › Mis obras.'
-            : 'Solo tú por ahora.';
+            ? t('Invita a tu equipo desde Perfil › Mis obras.')
+            : t('Solo tú por ahora.');
         colaboradoresCaja.appendChild(ayuda);
     }
 }
@@ -273,7 +273,7 @@ document.getElementById('portada-archivo').addEventListener('change', async (eve
         posTemporal = { x: 50, y: 50, zoom: 1 };
         pintarEditorPortada();
     } catch (error) {
-        mostrarAviso('No se pudo leer esa imagen.');
+        mostrarAviso(t('No se pudo leer esa imagen.'));
     }
     evento.target.value = '';
 });

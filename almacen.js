@@ -102,7 +102,7 @@ async function registrarCaptura(datos) {
         await guardarCaptura(captura);
     } catch (error) {
         // Este sí se avisa: la foto no quedó guardada en ningún lado
-        mostrarAviso('No se pudo guardar la captura (' + error.message + ').', 6000);
+        mostrarAviso(t('No se pudo guardar la captura ({e}).', { e: error.message }), 6000);
         return;
     }
 
@@ -146,12 +146,12 @@ const subiendoIds = new Set();   // capturas que se están subiendo en este mome
 async function procesarCola(manual = false) {
     if (procesandoCola) return;
     if (!sesionActiva()) {
-        if (manual) mostrarAviso('Inicia sesión con Google para subir las capturas pendientes.');
+        if (manual) mostrarAviso(t('Inicia sesión con Google para subir las capturas pendientes.'));
         avisarCambioCapturas();
         return;
     }
     if (!conexionPermitida()) {
-        if (manual) mostrarAviso(navigator.onLine ? 'Esperando WiFi para subir.' : 'Sin internet: se subirá cuando vuelva la señal.');
+        if (manual) mostrarAviso(navigator.onLine ? t('Esperando WiFi para subir.') : t('Sin internet: se subirá cuando vuelva la señal.'));
         avisarCambioCapturas();
         return;
     }
@@ -163,7 +163,7 @@ async function procesarCola(manual = false) {
     try {
         const pendientes = (await leerTodasLasCapturas()).filter((c) => c.estado === 'pendiente');
         if (pendientes.length === 0) {
-            if (manual) mostrarAviso('No hay capturas pendientes.');
+            if (manual) mostrarAviso(t('No hay capturas pendientes.'));
             return;
         }
 
@@ -215,8 +215,8 @@ async function procesarCola(manual = false) {
 
     if (manual) {
         mostrarAviso(fallidas > 0
-            ? 'Se subieron ' + subidas + '. ' + fallidas + ' quedaron pendientes y se reintentarán.'
-            : '✅ ' + subidas + (subidas === 1 ? ' archivo subido' : ' archivos subidos') + ' a Google Drive.');
+            ? t('Se subieron {s}. {f} quedaron pendientes y se reintentarán.', { s: subidas, f: fallidas })
+            : tn(subidas, '✅ 1 archivo subido a Google Drive.', '✅ {n} archivos subidos a Google Drive.'));
     }
 }
 
@@ -279,18 +279,18 @@ function pintarIconoEstado(captura) {
 
     if (estado === 'drive-ok') {
         iconoEstado.innerHTML = SVG_DRIVE + '<span class="estado-marca ok">' + SVG_CHECK + '</span>';
-        iconoEstado.title = 'Guardada en Google Drive';
+        iconoEstado.title = t('Guardada en Google Drive');
     } else if (estado === 'subiendo') {
         iconoEstado.innerHTML = SVG_DRIVE;
-        iconoEstado.title = 'Subiendo a Google Drive…';
+        iconoEstado.title = t('Subiendo a Google Drive…');
     } else if (estado === 'drive-error') {
         iconoEstado.innerHTML = SVG_DRIVE + '<span class="estado-marca error">' + SVG_WIFI_ROJO + '</span>';
-        iconoEstado.title = 'No se pudo subir a Drive: se reintentará cuando haya señal';
+        iconoEstado.title = t('No se pudo subir a Drive: se reintentará cuando haya señal');
     } else {
         iconoEstado.innerHTML = SVG_DESCARGA;
         iconoEstado.title = captura.estado === 'pendiente'
-            ? 'Guardada en el celular. Se subirá a Drive al iniciar sesión.'
-            : 'Guardada solo en este celular';
+            ? t('Guardada en el celular. Se subirá a Drive al iniciar sesión.')
+            : t('Guardada solo en este celular');
     }
     iconoEstado.setAttribute('aria-label', iconoEstado.title);
     iconoEstado.hidden = false;

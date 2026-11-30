@@ -76,7 +76,7 @@ let pantallaActual = 'camara';
 
 function mostrarPantalla(nombre) {
     if (grabando && nombre !== 'camara') {
-        mostrarAviso('Detén la grabación antes de cambiar de pantalla.');
+        mostrarAviso(t('Detén la grabación antes de cambiar de pantalla.'));
         return;
     }
     pantallaActual = nombre;
@@ -151,7 +151,7 @@ async function encenderCamara() {
         camaraLista = true;
     } catch (error) {
         camaraLista = false;
-        mostrarAviso('No se pudo encender la cámara (' + error.message + '). Revisa los permisos del navegador.', 0);
+        mostrarAviso(t('No se pudo encender la cámara ({e}). Revisa los permisos del navegador.', { e: error.message }), 0);
         botonReintentar.hidden = false;
     }
 }
@@ -161,7 +161,7 @@ botonReintentar.addEventListener('click', encenderCamara);
 // Botón para cambiar entre la cámara trasera y la delantera
 document.getElementById('girar-camara').addEventListener('click', () => {
     if (grabando) {
-        mostrarAviso('Detén la grabación para cambiar de cámara.');
+        mostrarAviso(t('Detén la grabación para cambiar de cámara.'));
         return;
     }
     camaraFrontal = !camaraFrontal;
@@ -322,7 +322,7 @@ function ajustarTexto(ctx, texto, anchoMax) {
 
 function formatoCoordenadas(lat, lon) {
     const ns = lat >= 0 ? 'N' : 'S';
-    const eo = lon >= 0 ? 'E' : 'O';
+    const eo = lon >= 0 ? 'E' : t('O');   // Oeste: "W" en inglés
     return Math.abs(lat).toFixed(4) + '° ' + ns + ', ' + Math.abs(lon).toFixed(4) + '° ' + eo;
 }
 
@@ -336,7 +336,7 @@ function textoLugar() {
 function textosSello() {
     const ahora = new Date();
     let lugar = textoLugar();
-    if (!lugar) lugar = latitud !== null ? 'Buscando dirección…' : 'Esperando GPS…';
+    if (!lugar) lugar = latitud !== null ? t('Buscando dirección…') : t('Esperando GPS…');
 
     return {
         hora: horaMinutos(ahora),
@@ -495,7 +495,7 @@ function dibujarSello(ctx, sello) {
 
 function iniciarGPS() {
     if (!('geolocation' in navigator)) {
-        mostrarAviso('Este dispositivo no permite obtener la ubicación.');
+        mostrarAviso(t('Este dispositivo no permite obtener la ubicación.'));
         return;
     }
     navigator.geolocation.watchPosition(
@@ -506,7 +506,7 @@ function iniciarGPS() {
             actualizarDireccion();
         },
         (error) => {
-            mostrarAviso('GPS: ' + error.message + '. Las fotos saldrán sin ubicación.', 6000);
+            mostrarAviso(t('GPS: {e}. Las fotos saldrán sin ubicación.', { e: error.message }), 6000);
         },
         { enableHighAccuracy: true, maximumAge: 5000 }
     );
@@ -656,7 +656,7 @@ async function actualizarDireccion() {
     try {
         const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2' +
             '&lat=' + latitud + '&lon=' + longitud +
-            '&zoom=18&addressdetails=1&accept-language=es';
+            '&zoom=18&addressdetails=1&accept-language=' + codigoIdioma();
         const respuesta = await fetch(url);
         const datos = await respuesta.json();
         const a = datos.address || {};
@@ -701,14 +701,14 @@ function cambiarModo(nuevoModo) {
     if (grabando) return;
     modo = nuevoModo;
     botonesModo.forEach((b) => b.classList.toggle('activo', b.dataset.modo === modo));
-    etiquetaDisparo.textContent = modo === 'foto' ? 'Tomar foto' : 'Grabar video';
+    etiquetaDisparo.textContent = modo === 'foto' ? t('Tomar foto') : t('Grabar video');
     disparador.setAttribute('aria-label', etiquetaDisparo.textContent);
     if (modo === 'video') prepararMicrofono();
 }
 
 disparador.addEventListener('click', () => {
     if (!camaraLista) {
-        mostrarAviso('La cámara todavía no está lista.');
+        mostrarAviso(t('La cámara todavía no está lista.'));
         return;
     }
     if (modo === 'foto') {
@@ -813,7 +813,7 @@ async function prepararMicrofono() {
         audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (error) {
         microfonoRechazado = true;
-        mostrarAviso('Sin permiso de micrófono: los videos se grabarán sin audio.');
+        mostrarAviso(t('Sin permiso de micrófono: los videos se grabarán sin audio.'));
     }
 }
 
@@ -831,7 +831,7 @@ function elegirFormatoVideo() {
 
 function iniciarGrabacion() {
     if (!window.MediaRecorder || !vista.captureStream) {
-        mostrarAviso('Este navegador no permite grabar video.');
+        mostrarAviso(t('Este navegador no permite grabar video.'));
         return;
     }
 
@@ -846,7 +846,7 @@ function iniciarGrabacion() {
             ? { mimeType: formato, videoBitsPerSecond: 5000000 }
             : { videoBitsPerSecond: 5000000 });
     } catch (error) {
-        mostrarAviso('No se pudo iniciar la grabación: ' + error.message);
+        mostrarAviso(t('No se pudo iniciar la grabación: {e}', { e: error.message }));
         return;
     }
 
@@ -879,8 +879,8 @@ function iniciarGrabacion() {
     inicioGrabacion = Date.now();
 
     disparador.classList.add('grabando');
-    etiquetaDisparo.textContent = 'Detener';
-    disparador.setAttribute('aria-label', 'Detener grabación');
+    etiquetaDisparo.textContent = t('Detener');
+    disparador.setAttribute('aria-label', t('Detener grabación'));
     insigniaRec.hidden = false;
     tiempoRec.textContent = '00:00';
     botonesModo.forEach((b) => { b.disabled = true; });
@@ -898,8 +898,8 @@ function detenerGrabacion() {
     clearInterval(relojGrabacion);
 
     disparador.classList.remove('grabando');
-    etiquetaDisparo.textContent = 'Grabar video';
-    disparador.setAttribute('aria-label', 'Grabar video');
+    etiquetaDisparo.textContent = t('Grabar video');
+    disparador.setAttribute('aria-label', t('Grabar video'));
     insigniaRec.hidden = true;
     botonesModo.forEach((b) => { b.disabled = false; });
     botonGaleria.disabled = false;

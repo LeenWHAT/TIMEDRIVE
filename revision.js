@@ -64,7 +64,7 @@ function abrirRevision(captura) {
     // Foto: se dibuja en el lienzo. Video: se reproduce en silencio y en bucle.
     revisionMedio.querySelectorAll('video').forEach((v) => v.remove());
     if (captura.tipo === 'video') {
-        revisionTitulo.textContent = 'Revisa tu video';
+        revisionTitulo.textContent = t('Revisa tu video');
         revisionLienzo.hidden = true;
         urlVideoRevision = URL.createObjectURL(captura.archivo);
         const reproductor = document.createElement('video');
@@ -75,7 +75,7 @@ function abrirRevision(captura) {
         reproductor.playsInline = true;
         revisionMedio.appendChild(reproductor);
     } else {
-        revisionTitulo.textContent = 'Revisa tu foto';
+        revisionTitulo.textContent = t('Revisa tu foto');
         revisionLienzo.hidden = false;
         // La foto puede ser vertical u horizontal
         revisionLienzo.width = captura.cruda.width;
@@ -99,7 +99,7 @@ function cerrarRevision() {
 async function renderObraElegida() {
     const obra = obraPorId(obraElegidaId);
 
-    revisionObraNombre.textContent = obra ? obra.nombre : 'Sin obra · carpeta "' + CARPETA_DRIVE + '"';
+    revisionObraNombre.textContent = obra ? obra.nombre : t('Sin obra · carpeta "{c}"', { c: CARPETA_DRIVE });
     revisionObraLogo.innerHTML = '';
     const logo = logoParaObra(obra);
     if (logo) {
@@ -108,7 +108,7 @@ async function renderObraElegida() {
         img.alt = '';
         revisionObraLogo.appendChild(img);
     } else {
-        revisionObraLogo.textContent = obra ? 'Sin logo' : '—';
+        revisionObraLogo.textContent = obra ? t('Sin logo') : '—';
     }
 
     if (capturaEnRevision.tipo === 'foto') {
@@ -134,7 +134,7 @@ document.getElementById('revision-obra').addEventListener('click', () => {
         return;
     }
     revisionLista.innerHTML = '';
-    const opciones = [{ id: null, nombre: 'Sin obra · carpeta "' + CARPETA_DRIVE + '"' }].concat(obras);
+    const opciones = [{ id: null, nombre: t('Sin obra · carpeta "{c}"', { c: CARPETA_DRIVE }) }].concat(obras);
     opciones.forEach((obra) => {
         const opcion = document.createElement('button');
         opcion.className = 'revision-opcion' + (obra.id === obraElegidaId ? ' elegida' : '');
@@ -149,7 +149,7 @@ document.getElementById('revision-obra').addEventListener('click', () => {
     if (obras.length === 0) {
         const ayuda = document.createElement('p');
         ayuda.className = 'revision-ayuda';
-        ayuda.textContent = 'Crea una obra o únete a una desde Perfil.';
+        ayuda.textContent = t('Crea una obra o únete a una desde Perfil.');
         revisionLista.appendChild(ayuda);
     }
     revisionLista.hidden = false;
@@ -193,15 +193,15 @@ botonPlantel.addEventListener('click', () => marcarPlantel(!esPlantel));
 function textoParaCompartir(datos, comentario, alerta, obraNombre) {
     const fecha = new Date(datos.fecha);
     const lineas = [];
-    if (alerta) lineas.push('⚠ ALERTA EN OBRA' + (obraNombre ? ' · ' + obraNombre : ''));
-    else if (obraNombre) lineas.push('Obra: ' + obraNombre);
+    if (alerta) lineas.push(t('⚠ ALERTA EN OBRA') + (obraNombre ? ' · ' + obraNombre : ''));
+    else if (obraNombre) lineas.push(t('Obra: {o}', { o: obraNombre }));
     if (comentario) lineas.push(comentario);
     lineas.push(fecha.getDate() + ' ' + MESES[fecha.getMonth()] + ' ' + fecha.getFullYear() + ' · ' + horaMinutos(fecha) +
         (datos.lugar ? ' · ' + datos.lugar : ''));
     if (datos.lat !== null && datos.lat !== undefined) {
-        lineas.push('Ubicación: https://maps.google.com/?q=' + datos.lat.toFixed(6) + ',' + datos.lon.toFixed(6));
+        lineas.push(t('Ubicación: {u}', { u: 'https://maps.google.com/?q=' + datos.lat.toFixed(6) + ',' + datos.lon.toFixed(6) }));
     }
-    lineas.push('— Enviado con TIMEDRIVE');
+    lineas.push(t('— Enviado con TIMEDRIVE'));
     return lineas.join('\n');
 }
 
@@ -275,7 +275,7 @@ revisionListo.addEventListener('click', () => {
         if (alerta) {
             paraCompartir = { archivo: archivo, nombre: captura.nombre, tipo: tipo, texto: texto };
             document.getElementById('compartir-texto').textContent =
-                '¿Avisar al grupo de WhatsApp' + (obra ? ' de "' + obra.nombre + '"' : '') + '?';
+                obra ? t('¿Avisar al grupo de WhatsApp de "{o}"?', { o: obra.nombre }) : t('¿Avisar al grupo de WhatsApp?');
             abrirHoja('hoja-compartir');
         }
     }
@@ -305,6 +305,6 @@ revisionListo.addEventListener('click', () => {
 });
 
 document.getElementById('revision-descartar').addEventListener('click', () => {
-    const tipo = capturaEnRevision && capturaEnRevision.tipo === 'video' ? 'este video' : 'esta foto';
-    if (confirm('¿Descartar ' + tipo + '? No se guardará.')) cerrarRevision();
+    const esVideo = capturaEnRevision && capturaEnRevision.tipo === 'video';
+    if (confirm(t(esVideo ? '¿Descartar este video? No se guardará.' : '¿Descartar esta foto? No se guardará.'))) cerrarRevision();
 });

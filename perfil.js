@@ -15,21 +15,21 @@ function actualizarCuentaUI() {
         cuentaAvatar.classList.add('conectado');
         cuentaNombre.textContent = usuarioGoogle.nombre;
         cuentaCorreo.textContent = usuarioGoogle.correo;
-        botonSesion.textContent = 'Cerrar sesión';
+        botonSesion.textContent = t('Cerrar sesión');
         botonSesion.classList.remove('boton-principal');
     } else {
         cuentaAvatar.textContent = 'G';
         cuentaAvatar.classList.remove('conectado');
-        cuentaNombre.textContent = 'Sin sesión';
-        cuentaCorreo.textContent = 'Inicia sesión para guardar en Google Drive.';
-        botonSesion.textContent = 'Iniciar sesión con Google';
+        cuentaNombre.textContent = t('Sin sesión');
+        cuentaCorreo.textContent = t('Inicia sesión para guardar en Google Drive.');
+        botonSesion.textContent = t('Iniciar sesión con Google');
         botonSesion.classList.add('boton-principal');
     }
 }
 
 botonSesion.addEventListener('click', () => {
     if (accessToken) {
-        if (confirm('¿Cerrar la sesión de Google?')) cerrarSesion();
+        if (confirm(t('¿Cerrar la sesión de Google?'))) cerrarSesion();
     } else {
         iniciarSesion();
     }
@@ -82,7 +82,7 @@ fotoArchivo.addEventListener('change', async () => {
         guardarPerfil();
         renderDatos();
     } catch (error) {
-        mostrarAviso('No se pudo leer esa imagen.');
+        mostrarAviso(t('No se pudo leer esa imagen.'));
     }
     fotoArchivo.value = '';
 });
@@ -99,10 +99,10 @@ function renderLogoEmpresa() {
     if (perfil.logoEmpresa) {
         const img = document.createElement('img');
         img.src = perfil.logoEmpresa;
-        img.alt = 'Logo de mi empresa';
+        img.alt = t('Logo de mi empresa');
         logoEmpresaPrevia.appendChild(img);
     } else {
-        logoEmpresaPrevia.textContent = 'Sin logo';
+        logoEmpresaPrevia.textContent = t('Sin logo');
     }
     logoEmpresaQuitar.hidden = !perfil.logoEmpresa;
 }
@@ -115,9 +115,9 @@ logoEmpresaArchivo.addEventListener('change', async () => {
         guardarPerfil();
         cargarLogoObra();      // el sello de la cámara lo usa de inmediato
         renderLogoEmpresa();
-        mostrarAviso('✅ Logo guardado. Ya aparece en tu cámara.');
+        mostrarAviso(t('✅ Logo guardado. Ya aparece en tu cámara.'));
     } catch (error) {
-        mostrarAviso('No se pudo leer esa imagen.');
+        mostrarAviso(t('No se pudo leer esa imagen.'));
     }
     logoEmpresaArchivo.value = '';
 });
@@ -139,7 +139,7 @@ function renderObras() {
     if (obras.length === 0) {
         const vacio = document.createElement('p');
         vacio.className = 'texto-vacio';
-        vacio.textContent = 'Aún no tienes obras. Crea una o abre el enlace de invitación que te envíen.';
+        vacio.textContent = t('Aún no tienes obras. Crea una o abre el enlace de invitación que te envíen.');
         listaObras.appendChild(vacio);
         return;
     }
@@ -159,36 +159,36 @@ function renderObras() {
             img.alt = '';
             logo.appendChild(img);
         } else {
-            logo.textContent = 'Sin logo';
+            logo.textContent = t('Sin logo');
         }
 
         fila.querySelector('strong').textContent = obra.nombre;
         fila.querySelector('small').textContent =
-            (obra.rol === 'creador' ? 'Creada por ti' : 'Miembro') +
-            (obra.id === obraActivaId ? ' · Activa en la cámara' : '');
+            (obra.rol === 'creador' ? t('Creada por ti') : t('Miembro')) +
+            (obra.id === obraActivaId ? ' · ' + t('Activa en la cámara') : '');
 
         const acciones = fila.querySelector('.obra-acciones');
         const usar = document.createElement('button');
         if (obra.id === obraActivaId) {
-            usar.textContent = 'Activa';
+            usar.textContent = t('Activa');
             usar.className = 'usar-activa';
             usar.addEventListener('click', () => {
                 activarObra(null);
                 renderObras();
             });
         } else {
-            usar.textContent = 'Usar';
+            usar.textContent = t('Usar');
             usar.addEventListener('click', () => {
                 activarObra(obra.id);
                 renderObras();
-                mostrarAviso('Obra activa: ' + obra.nombre);
+                mostrarAviso(t('Obra activa: {o}', { o: obra.nombre }));
             });
         }
         acciones.appendChild(usar);
 
         if (obra.rol === 'creador') {
             const invitar = document.createElement('button');
-            invitar.textContent = 'Invitar';
+            invitar.textContent = t('Invitar');
             invitar.addEventListener('click', () => abrirInvitar(obra));
             acciones.appendChild(invitar);
         }
@@ -224,23 +224,23 @@ obraLogo.addEventListener('change', async () => {
         obraLogoPrevia.src = logoNuevaObra;
         obraLogoPrevia.hidden = false;
     } catch (error) {
-        mostrarAviso('No se pudo leer esa imagen.');
+        mostrarAviso(t('No se pudo leer esa imagen.'));
     }
 });
 
 botonCrearObra.addEventListener('click', async () => {
     const nombre = obraNombre.value.trim();
     if (!nombre) {
-        mostrarAviso('Escribe el nombre de la obra.');
+        mostrarAviso(t('Escribe el nombre de la obra.'));
         return;
     }
     if (!sesionActiva()) {
-        mostrarAviso('Inicia sesión con Google: la obra se crea como una carpeta en tu Drive.', 5000);
+        mostrarAviso(t('Inicia sesión con Google: la obra se crea como una carpeta en tu Drive.'), 5000);
         return;
     }
 
     botonCrearObra.disabled = true;
-    botonCrearObra.textContent = 'Creando…';
+    botonCrearObra.textContent = t('Creando…');
     try {
         const id = await crearObraEnDrive(nombre, logoNuevaObra);
         obras.push({
@@ -253,12 +253,12 @@ botonCrearObra.addEventListener('click', async () => {
         activarObra(id);
         cerrarHoja('hoja-crear-obra');
         renderObras();
-        mostrarAviso('✅ Obra creada y activa en la cámara. Ahora invita a tu equipo.', 5000);
+        mostrarAviso(t('✅ Obra creada y activa en la cámara. Ahora invita a tu equipo.'), 5000);
     } catch (error) {
-        mostrarAviso('No se pudo crear la obra (' + error.message + ').', 6000);
+        mostrarAviso(t('No se pudo crear la obra ({e}).', { e: error.message }), 6000);
     } finally {
         botonCrearObra.disabled = false;
-        botonCrearObra.textContent = 'Crear obra';
+        botonCrearObra.textContent = t('Crear obra');
     }
 });
 
@@ -279,7 +279,7 @@ function enlaceInvitacion(obra) {
 
 function abrirInvitar(obra) {
     obraParaInvitar = obra;
-    invitarTitulo.textContent = 'Invitar a ' + obra.nombre;
+    invitarTitulo.textContent = t('Invitar a {o}', { o: obra.nombre });
     invitarCorreos.value = '';
     abrirHoja('hoja-invitar');
 }
@@ -287,11 +287,11 @@ function abrirInvitar(obra) {
 botonInvitar.addEventListener('click', async () => {
     const correos = invitarCorreos.value.split(/[\s,;]+/).map((c) => c.trim()).filter(Boolean);
     if (correos.length === 0) {
-        mostrarAviso('Escribe al menos un correo.');
+        mostrarAviso(t('Escribe al menos un correo.'));
         return;
     }
     if (!sesionActiva()) {
-        mostrarAviso('Inicia sesión con Google para dar acceso.');
+        mostrarAviso(t('Inicia sesión con Google para dar acceso.'));
         return;
     }
 
@@ -308,26 +308,26 @@ botonInvitar.addEventListener('click', async () => {
     botonInvitar.disabled = false;
 
     if (fallidos.length) {
-        mostrarAviso('No se pudo invitar a: ' + fallidos.join(', '), 8000);
+        mostrarAviso(t('No se pudo invitar a: {l}', { l: fallidos.join(', ') }), 8000);
     } else {
         invitarCorreos.value = '';
-        mostrarAviso('✅ Acceso dado. Google les envió un correo con el enlace.', 5000);
+        mostrarAviso(t('✅ Acceso dado. Google les envió un correo con el enlace.'), 5000);
     }
 });
 
 // Compartir el enlace (en el celular abre WhatsApp, etc.; en la PC lo copia)
 document.getElementById('invitar-compartir').addEventListener('click', async () => {
     const enlace = enlaceInvitacion(obraParaInvitar);
-    const texto = 'Únete a la obra "' + obraParaInvitar.nombre + '" en TIMEDRIVE';
+    const texto = t('Únete a la obra "{o}" en TIMEDRIVE', { o: obraParaInvitar.nombre });
     try {
         if (navigator.share) {
             await navigator.share({ title: 'TIMEDRIVE', text: texto, url: enlace });
         } else {
             await navigator.clipboard.writeText(enlace);
-            mostrarAviso('Enlace copiado. Pégalo en WhatsApp o en un correo.');
+            mostrarAviso(t('Enlace copiado. Pégalo en WhatsApp o en un correo.'));
         }
     } catch (error) {
-        if (error.name !== 'AbortError') mostrarAviso('No se pudo compartir el enlace.');
+        if (error.name !== 'AbortError') mostrarAviso(t('No se pudo compartir el enlace.'));
     }
 });
 
@@ -347,14 +347,14 @@ function revisarInvitacion() {
     } catch (error) {
         datos = {};
     }
-    invitacionPendiente = { id: id, nombre: datos.n || 'Obra compartida', logo: datos.l || '' };
+    invitacionPendiente = { id: id, nombre: datos.n || t('Obra compartida'), logo: datos.l || '' };
 
     // Quitar la invitación de la barra de direcciones
     history.replaceState(null, '', location.pathname);
 
     if (obras.some((obra) => obra.id === id)) {
         activarObra(id);
-        mostrarAviso('Ya eras parte de esta obra. Quedó activa en la cámara.');
+        mostrarAviso(t('Ya eras parte de esta obra. Quedó activa en la cámara.'));
         return;
     }
 
@@ -370,7 +370,7 @@ document.getElementById('invitacion-unirme').addEventListener('click', completar
 async function completarUnion() {
     if (!invitacionPendiente) return;
     if (!GOOGLE_API_KEY) {
-        mostrarAviso('Falta configurar la clave de API de Google (GOOGLE_API_KEY en google.js) para unirse a obras.', 8000);
+        mostrarAviso(t('Falta configurar la clave de API de Google (GOOGLE_API_KEY en google.js) para unirse a obras.'), 8000);
         return;
     }
     if (!sesionActiva()) {
@@ -381,11 +381,11 @@ async function completarUnion() {
     try {
         const carpeta = await confirmarCarpetaConPicker(invitacionPendiente.id);
         if (!carpeta) {
-            mostrarAviso('No se completó la unión a la obra.');
+            mostrarAviso(t('No se completó la unión a la obra.'));
             return;
         }
         if (carpeta.id !== invitacionPendiente.id) {
-            mostrarAviso('Elegiste otra carpeta. Vuelve a abrir el enlace y elige la carpeta de la obra.', 6000);
+            mostrarAviso(t('Elegiste otra carpeta. Vuelve a abrir el enlace y elige la carpeta de la obra.'), 6000);
             return;
         }
         obras.push({
@@ -397,11 +397,11 @@ async function completarUnion() {
         });
         activarObra(carpeta.id);
         cerrarHoja('hoja-invitacion');
-        mostrarAviso('✅ Te uniste a "' + invitacionPendiente.nombre + '". Su logo ya aparece en tu cámara.', 5000);
+        mostrarAviso(t('✅ Te uniste a "{o}". Su logo ya aparece en tu cámara.', { o: invitacionPendiente.nombre }), 5000);
         invitacionPendiente = null;
         renderObras();
     } catch (error) {
-        mostrarAviso('No se pudo abrir la ventana de Google (' + (error.message || error) + ').', 6000);
+        mostrarAviso(t('No se pudo abrir la ventana de Google ({e}).', { e: error.message || error }), 6000);
     }
 }
 
@@ -421,8 +421,8 @@ async function renderGuardado() {
 
     const pendientes = await contarPendientes();
     botonSubirPendientes.textContent = pendientes
-        ? 'Subir pendientes (' + pendientes + ')'
-        : 'No hay pendientes';
+        ? t('Subir pendientes ({n})', { n: pendientes })
+        : t('No hay pendientes');
     botonSubirPendientes.disabled = pendientes === 0;
 }
 

@@ -29,7 +29,7 @@ let accionTrasLogin = null; // algo que hacer apenas se inicie sesión (ej.: uni
 
 function iniciarSesion(despues) {
     if (!window.google || !google.accounts || !google.accounts.oauth2) {
-        mostrarAviso('Google todavía está cargando. Intenta de nuevo en unos segundos.');
+        mostrarAviso(t('Google todavía está cargando. Intenta de nuevo en unos segundos.'));
         return;
     }
     accionTrasLogin = despues || null;
@@ -42,7 +42,7 @@ function iniciarSesion(despues) {
             callback: alRecibirToken,
             error_callback: (error) => {
                 // Por ejemplo, si el usuario cierra la ventana de Google
-                mostrarAviso('No se completó el inicio de sesión (' + error.type + ').');
+                mostrarAviso(t('No se completó el inicio de sesión ({e}).', { e: error.type }));
             }
         });
     }
@@ -52,14 +52,14 @@ function iniciarSesion(despues) {
 // Google llama a esta función cuando el usuario acepta (o rechaza) los permisos
 async function alRecibirToken(respuesta) {
     if (respuesta.error) {
-        mostrarAviso('Google rechazó el inicio de sesión: ' + respuesta.error);
+        mostrarAviso(t('Google rechazó el inicio de sesión: {e}', { e: respuesta.error }));
         return;
     }
 
     // Revisar que el usuario haya aceptado el permiso de Drive
     if (!google.accounts.oauth2.hasGrantedAllScopes(respuesta,
         'https://www.googleapis.com/auth/drive.file')) {
-        mostrarAviso('Necesitas aceptar el permiso de Google Drive para guardar las fotos.', 6000);
+        mostrarAviso(t('Necesitas aceptar el permiso de Google Drive para guardar las fotos.'), 6000);
         return;
     }
 
@@ -68,7 +68,7 @@ async function alRecibirToken(respuesta) {
 
     await cargarUsuario();
     actualizarCuentaUI();
-    mostrarAviso('✅ Sesión iniciada. Tus capturas se guardarán en Google Drive.');
+    mostrarAviso(t('✅ Sesión iniciada. Tus capturas se guardarán en Google Drive.'));
 
     procesarCola();
     if (accionTrasLogin) {
@@ -105,7 +105,7 @@ function cerrarSesion() {
     carpetaId = null;
     actualizarCuentaUI();
     avisarCambioCapturas();
-    mostrarAviso('Sesión cerrada. Las capturas quedarán pendientes en el celular.');
+    mostrarAviso(t('Sesión cerrada. Las capturas quedarán pendientes en el celular.'));
 }
 
 // true si la llave existe y no está por vencer (deja 1 minuto de margen)
@@ -294,7 +294,7 @@ async function crearObraEnDrive(nombre, logoDataUrl) {
 async function darAccesoAObra(obra, correo, enlace) {
     const url = 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(obra.id) +
         '/permissions?sendNotificationEmail=true&emailMessage=' +
-        encodeURIComponent('Te invito a la obra "' + obra.nombre + '" en TIMEDRIVE. Abre este enlace en tu celular para unirte: ' + enlace);
+        encodeURIComponent(t('Te invito a la obra "{o}" en TIMEDRIVE. Abre este enlace en tu celular para unirte: {l}', { o: obra.nombre, l: enlace }));
     return pedirAGoogle(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -344,7 +344,8 @@ async function confirmarCarpetaConPicker(idCarpeta) {
             .setOAuthToken(accessToken)
             .setDeveloperKey(GOOGLE_API_KEY)
             .addView(vistaDrive)
-            .setTitle('Selecciona la carpeta de la obra y presiona "Seleccionar"')
+            .setLocale(codigoIdioma())
+            .setTitle(t('Selecciona la carpeta de la obra y presiona "Seleccionar"'))
             .setCallback((datos) => {
                 if (datos.action === google.picker.Action.PICKED) resolve(datos.docs[0]);
                 if (datos.action === google.picker.Action.CANCEL) resolve(null);
