@@ -221,6 +221,10 @@ const TRADUCCIONES = {
     'Quitar': ['Remove', 'Remover'],
     'Guardar portada': ['Save cover', 'Salvar capa'],
 
+    // Instalar como app
+    'Instalar TIMEDRIVE en este celular': ['Install TIMEDRIVE on this phone', 'Instalar o TIMEDRIVE neste celular'],
+    '✅ TIMEDRIVE quedó instalada. Ábrela desde la pantalla de inicio.': ['✅ TIMEDRIVE is installed. Open it from your home screen.', '✅ O TIMEDRIVE foi instalado. Abra pela tela inicial.'],
+
     // Perfil: cuenta
     'Tu cuenta, tus obras y cómo se guardan tus fotos.': ['Your account, your projects and how your photos are saved.', 'Sua conta, suas obras e como suas fotos são salvas.'],
     'CUENTA DE GOOGLE': ['GOOGLE ACCOUNT', 'CONTA DO GOOGLE'],
